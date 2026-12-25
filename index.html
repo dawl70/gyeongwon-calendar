@@ -1,0 +1,2595 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#090c12" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="경원력" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>경원력</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icon-192.png" />
+  <style>
+    :root {
+      --bg: #090c12;
+      --surface: #121722;
+      --surface-2: #182030;
+      --border: rgba(216, 181, 107, 0.18);
+      --border-soft: rgba(255, 255, 255, 0.08);
+      --text: #f3f5f8;
+      --muted: #98a2b3;
+      --gold: #d8b56b;
+      --gold-bright: #f2d594;
+      --warn: #f59e0b;
+      --warn-bg: rgba(245, 158, 11, 0.14);
+      --ok: #5eead4;
+      --ok-bg: rgba(94, 234, 212, 0.12);
+      --danger: #fb7185;
+      --danger-bg: rgba(251, 113, 133, 0.14);
+      --radius: 18px;
+      --font: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      min-height: 100vh;
+      overflow-x: hidden;
+      touch-action: manipulation;
+    }
+
+    button, a {
+      touch-action: manipulation;
+    }
+
+    body.aod {
+      background: #000000;
+    }
+
+    .app {
+      max-width: 460px;
+      margin: 0 auto;
+      padding: max(14px, env(safe-area-inset-top)) 14px max(24px, env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .layout-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .col-left, .col-right {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    @media (min-width: 768px) {
+      .app {
+        max-width: 960px;
+        padding: max(20px, env(safe-area-inset-top)) 24px max(32px, env(safe-area-inset-bottom));
+      }
+
+      .layout-grid {
+        display: grid;
+        grid-template-columns: minmax(320px, 370px) 1fr;
+        gap: 20px;
+        align-items: start;
+      }
+
+      .col-left {
+        position: sticky;
+        top: max(16px, env(safe-area-inset-top));
+      }
+    }
+
+    .ios-card {
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+      border-color: rgba(147, 197, 253, 0.35);
+      background: linear-gradient(180deg, rgba(147, 197, 253, 0.1), rgba(18, 23, 34, 0.96));
+    }
+
+    .ios-card h3 {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 700;
+      color: #93c5fd;
+    }
+
+    .ios-card p {
+      margin: 0;
+      font-size: 12.5px;
+      color: #d6dde8;
+      line-height: 1.55;
+      word-break: keep-all;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 2px 4px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--gold-bright);
+    }
+
+    .brand span {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .aod-toggle {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 7px 13px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .aod-toggle.active {
+      background: #000000;
+      color: #a3a3a3;
+      border-color: #3a3a3a;
+    }
+
+    body.aod .hide-in-aod {
+      display: none;
+    }
+
+    /* Circular Watch Dial */
+    .dial-wrap {
+      display: flex;
+      justify-content: center;
+      padding: 6px 0;
+    }
+
+    .dial {
+      width: min(86vw, 336px);
+      height: min(86vw, 336px);
+      border-radius: 50%;
+      background: radial-gradient(circle at 50% 38%, #151c2b 0%, #090c12 68%, #04060a 100%);
+      border: 2px solid rgba(216, 181, 107, 0.34);
+      box-shadow:
+        0 0 0 6px #0f141e,
+        0 0 0 7px rgba(255, 255, 255, 0.06),
+        0 20px 50px rgba(0, 0, 0, 0.65),
+        inset 0 0 36px rgba(0, 0, 0, 0.55);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 22px 20px;
+      text-align: center;
+      gap: 6px;
+      position: relative;
+      transition: background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    body.aod .dial {
+      background: #000000;
+      border-color: #202020;
+      box-shadow: none;
+    }
+
+    .dial-date {
+      font-size: 13px;
+      font-weight: 600;
+      color: #d6dde8;
+      letter-spacing: 0.02em;
+    }
+
+    .dial-lunar {
+      font-size: 12px;
+      color: #93c5fd;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+    }
+
+    .dial-holiday {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--danger);
+      min-height: 16px;
+    }
+
+    .dial-event {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ok);
+      max-width: 92%;
+      line-height: 1.25;
+      word-break: keep-all;
+    }
+
+    .dial-event.memorial {
+      color: #c4b5fd;
+    }
+
+    .dial-event:empty {
+      display: none;
+    }
+
+    .day-cell.holiday .day-num,
+    .day-cell.sunday .day-num {
+      color: #fb7185;
+    }
+
+    .day-cell.saturday .day-num {
+      color: #60a5fa;
+    }
+
+    .day-cell.has-event::before {
+      content: "";
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: #5eead4;
+      position: absolute;
+      top: 4px;
+      left: 4px;
+    }
+
+    .day-cell.has-event.memorial-only::before {
+      background: #c4b5fd;
+    }
+
+    .day-hol {
+      font-size: 8.5px;
+      color: #fb7185;
+      line-height: 1;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-weight: 600;
+    }
+
+    .day-ev {
+      font-size: 8px;
+      color: #5eead4;
+      line-height: 1;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-weight: 600;
+    }
+
+    .day-ev.memorial-only {
+      color: #c4b5fd;
+    }
+
+    /* Family events card */
+    .ev-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .ev-header h2 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--gold-bright);
+    }
+
+    .ev-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .ev-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+      text-align: left;
+      background: #0c111a;
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      padding: 9px 10px;
+      color: var(--text);
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    .ev-item:active {
+      transform: scale(0.99);
+    }
+
+    .ev-dday {
+      min-width: 48px;
+      text-align: center;
+      padding: 3px 6px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 700;
+      background: var(--ok-bg);
+      color: var(--ok);
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+    }
+
+    .ev-dday.today {
+      background: rgba(216, 181, 107, 0.25);
+      color: var(--gold-bright);
+    }
+
+    .ev-dday.memorial {
+      background: rgba(196, 181, 253, 0.16);
+      color: #c4b5fd;
+    }
+
+    .ev-main {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .ev-name {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.25;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .ev-meta {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+      line-height: 1.2;
+    }
+
+    .ev-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .ev-del {
+      border: 1px solid rgba(251, 113, 133, 0.35);
+      background: rgba(251, 113, 133, 0.1);
+      color: #fda4af;
+      border-radius: 8px;
+      padding: 6px 8px;
+      font-size: 11px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .ev-subdetails {
+      margin-top: 10px;
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      background: #0b0f17;
+      overflow: hidden;
+    }
+
+    .ev-subdetails summary {
+      list-style: none;
+      padding: 10px 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #d6dde8;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .ev-subdetails summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .ev-subdetails summary::after {
+      content: "열기 ▾";
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .ev-subdetails[open] summary::after {
+      content: "닫기 ▴";
+    }
+
+    .ev-subbody {
+      padding: 0 10px 10px;
+      border-top: 1px solid var(--border-soft);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-top: 10px;
+    }
+
+    .ev-form {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+    }
+
+    .ev-form .full {
+      grid-column: 1 / -1;
+    }
+
+    .ev-form-row3 {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: 1.2fr 1fr 1fr;
+      gap: 7px;
+    }
+
+    .ev-input, .ev-select {
+      width: 100%;
+      background: #121722;
+      color: var(--text);
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+      padding: 9px 10px;
+      font-size: 13px;
+      font-family: inherit;
+      color-scheme: dark;
+    }
+
+    .ev-msg {
+      font-size: 11.5px;
+      color: var(--warn);
+      min-height: 15px;
+      margin: 0;
+    }
+
+    .ev-msg.ok {
+      color: var(--ok);
+    }
+
+    .ev-restore {
+      border: 1px solid var(--border-soft);
+      background: transparent;
+      color: var(--muted);
+      border-radius: 9px;
+      padding: 7px 10px;
+      font-size: 11.5px;
+      font-family: inherit;
+      cursor: pointer;
+      align-self: flex-end;
+    }
+
+    .dial-era {
+      font-size: 11px;
+      color: var(--warn);
+      background: var(--warn-bg);
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    .dial-time {
+      font-size: clamp(32px, 10vw, 42px);
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.05;
+      color: #ffffff;
+      margin: 2px 0;
+    }
+
+    body.aod .dial-time {
+      color: #8f8f8f;
+      font-weight: 500;
+      font-size: clamp(36px, 11vw, 46px);
+      margin-bottom: 10px;
+    }
+
+    .hex-stage {
+      height: 78px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 2px 0;
+    }
+
+    .hex-svg {
+      width: 110px;
+      height: 74px;
+      display: block;
+    }
+
+    .hex-unknown-badge {
+      width: 110px;
+      height: 68px;
+      border: 1.5px dashed rgba(245, 158, 11, 0.55);
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: var(--warn);
+      background: rgba(245, 158, 11, 0.08);
+      gap: 2px;
+    }
+
+    .hex-unknown-badge strong {
+      font-size: 24px;
+      line-height: 1;
+    }
+
+    .hex-unknown-badge span {
+      font-size: 10px;
+      font-weight: 600;
+    }
+
+    body.aod .hex-unknown-badge {
+      border-color: #3a3a3a;
+      color: #777777;
+      background: transparent;
+    }
+
+    .dial-hex-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--gold-bright);
+      letter-spacing: 0.01em;
+    }
+
+    .dial-hex-title.warn {
+      color: var(--warn);
+    }
+
+    body.aod .dial-hex-title {
+      color: #7f7f7f;
+      font-weight: 500;
+    }
+
+    .dial-hex-sub {
+      font-size: 11px;
+      color: var(--muted);
+      min-height: 15px;
+    }
+
+    .dial-hex-sub.warn {
+      color: var(--warn);
+    }
+
+    .dial-period {
+      font-size: 12px;
+      font-weight: 600;
+      color: #dbe4f2;
+      margin-top: 2px;
+    }
+
+    .dial-period.warn {
+      color: var(--warn);
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius);
+      padding: 14px;
+    }
+
+    .nav-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .btn {
+      border: 1px solid var(--border-soft);
+      background: var(--surface-2);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 11px 8px;
+      font-size: 14px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn.primary {
+      background: rgba(216, 181, 107, 0.16);
+      border-color: rgba(216, 181, 107, 0.45);
+      color: var(--gold-bright);
+    }
+
+    .date-input-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .date-input {
+      flex: 1;
+      width: 100%;
+      background: #0b0f17;
+      color: var(--text);
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 15px;
+      font-family: inherit;
+      color-scheme: dark;
+    }
+
+    .seg-group {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .seg-btn {
+      border: 1px solid var(--border-soft);
+      background: #0c111a;
+      color: var(--muted);
+      border-radius: 10px;
+      padding: 8px 6px;
+      font-size: 12px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    .seg-btn.active {
+      background: rgba(216, 181, 107, 0.16);
+      border-color: rgba(216, 181, 107, 0.45);
+      color: var(--gold-bright);
+    }
+
+    /* Calendar */
+    .cal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .cal-header h2 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .cal-legend {
+      display: flex;
+      gap: 8px;
+      font-size: 10px;
+      color: var(--muted);
+    }
+
+    .month-tabs {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 5px;
+      margin-bottom: 10px;
+    }
+
+    .m-tab {
+      border: 1px solid var(--border-soft);
+      background: #0c111a;
+      color: var(--muted);
+      border-radius: 9px;
+      padding: 6px 0;
+      font-size: 12px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    .m-tab.active {
+      background: rgba(216, 181, 107, 0.2);
+      border-color: rgba(216, 181, 107, 0.5);
+      color: var(--gold-bright);
+    }
+
+    .cal-weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      text-align: center;
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 5px;
+      font-weight: 600;
+    }
+
+    .cal-weekdays span:first-child { color: #fb7185; }
+    .cal-weekdays span:last-child { color: #60a5fa; }
+
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+    }
+
+    .day-cell {
+      min-height: 48px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: #0d121c;
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      padding: 4px 2px;
+      cursor: pointer;
+      font-family: inherit;
+      position: relative;
+    }
+
+    .day-cell.empty {
+      background: transparent;
+      cursor: default;
+    }
+
+    .day-cell.selected {
+      border-color: var(--gold-bright);
+      background: rgba(216, 181, 107, 0.2);
+    }
+
+    .day-cell.uncertain {
+      border-color: rgba(245, 158, 11, 0.45);
+      background: rgba(245, 158, 11, 0.08);
+    }
+
+    .day-cell.conflict::after {
+      content: "";
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--danger);
+      position: absolute;
+      top: 4px;
+      right: 4px;
+    }
+
+    .day-num {
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1.1;
+    }
+
+    .day-hex {
+      font-size: 10px;
+      color: var(--gold);
+      line-height: 1.1;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .day-cell.uncertain .day-hex {
+      color: var(--warn);
+      font-weight: 700;
+    }
+
+    .day-cell.direct .day-num {
+      color: var(--ok);
+    }
+
+    /* Collapsible details */
+    details.card {
+      padding: 0;
+      overflow: hidden;
+    }
+
+    details.card summary {
+      list-style: none;
+      padding: 14px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    details.card summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.card summary::after {
+      content: "열기 ▾";
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    details.card[open] summary::after {
+      content: "닫기 ▴";
+    }
+
+    .detail-body {
+      padding: 0 14px 14px;
+      border-top: 1px solid var(--border-soft);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .kv {
+      display: grid;
+      grid-template-columns: 92px 1fr;
+      gap: 6px 10px;
+      margin-top: 10px;
+    }
+
+    .kv dt {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .kv dd {
+      margin: 0;
+      font-weight: 600;
+      word-break: keep-all;
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .pill.ok { background: var(--ok-bg); color: var(--ok); }
+    .pill.warn { background: var(--warn-bg); color: var(--warn); }
+    .pill.danger { background: var(--danger-bg); color: var(--danger); }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .chip {
+      border: 1px solid var(--border-soft);
+      background: #0c111a;
+      color: #d6dde8;
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-size: 11px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    .chip.warn {
+      border-color: rgba(245, 158, 11, 0.4);
+      color: var(--warn);
+    }
+
+    .apk-card {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      text-align: center;
+      border-color: rgba(216, 181, 107, 0.35);
+      background: linear-gradient(180deg, rgba(216, 181, 107, 0.08), rgba(18, 23, 34, 0.96));
+    }
+
+    .apk-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 13px 14px;
+      border-radius: 12px;
+      background: rgba(216, 181, 107, 0.2);
+      border: 1px solid rgba(216, 181, 107, 0.55);
+      color: var(--gold-bright);
+      font-size: 14px;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .apk-btn:active {
+      transform: scale(0.98);
+    }
+
+    .apk-note {
+      margin: 0;
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .footer-note {
+      text-align: center;
+      font-size: 11px;
+      color: var(--muted);
+      padding: 4px 8px 0;
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <div class="brand">
+        <h1>경원력</h1>
+        <span id="clockModeLabel">로컬 시각</span>
+      </div>
+      <button type="button" id="aodBtn" class="aod-toggle">절전(AOD)</button>
+    </header>
+
+    <div class="layout-grid">
+      <div class="col-left">
+        <section class="dial-wrap" aria-label="오늘의 경원력 화면">
+      <div class="dial">
+        <div id="dialDate" class="dial-date hide-in-aod">2026년 12월 25일 (금)</div>
+        <div id="dialLunar" class="dial-lunar hide-in-aod">음 11.17</div>
+        <div id="dialEra" class="dial-era hide-in-aod" style="color:var(--gold-bright);background:rgba(216,181,107,0.14);">경원 83기</div>
+        <div id="dialTime" class="dial-time">00:00:00</div>
+        <div id="hexStage" class="hex-stage"></div>
+        <div id="dialHexTitle" class="dial-hex-title">몽4 · 蒙</div>
+        <div id="dialHexSub" class="dial-hex-sub hide-in-aod"></div>
+        <div id="dialPeriod" class="dial-period hide-in-aod"></div>
+        <div id="dialHoliday" class="dial-holiday hide-in-aod"></div>
+        <div id="dialEvent" class="dial-event hide-in-aod"></div>
+      </div>
+    </section>
+
+    <section class="card hide-in-aod" aria-label="날짜 이동 및 표시 설정">
+      <div class="nav-row">
+        <button type="button" id="prevDayBtn" class="btn">◀ 어제</button>
+        <button type="button" id="todayBtn" class="btn primary">오늘</button>
+        <button type="button" id="nextDayBtn" class="btn">내일 ▶</button>
+      </div>
+      <div class="date-input-row">
+        <input type="date" id="datePicker" class="date-input" aria-label="날짜 선택" />
+      </div>
+      <div class="seg-group" role="group" aria-label="괘 이름 표시 방식">
+        <button type="button" class="seg-btn active" data-mode="hanja">한글 + 한자</button>
+        <button type="button" class="seg-btn" data-mode="korean">한글만</button>
+        <button type="button" class="seg-btn" data-mode="symbol">기호 포함</button>
+      </div>
+    </section>
+      </div>
+
+      <div class="col-right">
+    <section class="card hide-in-aod" aria-label="연도별 월별 달력">
+      <div class="cal-header">
+        <div style="display:flex;align-items:center;gap:6px;">
+          <button type="button" id="prevYearBtn" class="m-tab" style="padding:4px 9px;">◀</button>
+          <h2 id="calTitle">2026년 괘 달력</h2>
+          <button type="button" id="nextYearBtn" class="m-tab" style="padding:4px 9px;">▶</button>
+        </div>
+        <div class="cal-legend">
+          <span>● 청록=직접확인</span>
+          <span>? = 참고대조</span>
+        </div>
+      </div>
+      <div id="monthTabs" class="month-tabs"></div>
+      <div class="cal-weekdays">
+        <span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span>
+      </div>
+      <div id="calGrid" class="cal-grid"></div>
+    </section>
+
+    <section class="card hide-in-aod" aria-label="가족 생신 및 기제 일정">
+      <div class="ev-header">
+        <h2>가족 생신 · 기제</h2>
+        <span id="evCountBadge" class="pill ok">총 0건</span>
+      </div>
+      <div style="font-size:11.5px;color:var(--muted);margin-bottom:7px;font-weight:600;">다가오는 일정</div>
+      <div id="upcomingEventsList" class="ev-list"></div>
+
+      <details id="allEventsDetails" class="ev-subdetails">
+        <summary>전체 목록 보기 (클릭해서 이동 · 삭제)</summary>
+        <div class="ev-subbody">
+          <div id="allEventsList" class="ev-list"></div>
+          <button type="button" id="clearEventsBtn" class="ev-restore">목록 비우기</button>
+        </div>
+      </details>
+
+      <details id="importEventDetails" class="ev-subdetails">
+        <summary>가족 일정 불러오기 · 백업 (기기 안에만 저장)</summary>
+        <div class="ev-subbody">
+          <p style="margin:0;font-size:11.5px;color:var(--muted);line-height:1.45;">
+            개인정보 보호를 위해 가족 일정은 인터넷 서버에 올라가지 않고, 이 기기(아이패드·휴대폰) 안에만 안전하게 저장됩니다.
+          </p>
+          <input type="file" id="importFileInput" accept=".json,application/json" style="display:none;" />
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;">
+            <button type="button" id="importFileBtn" class="btn primary" style="padding:9px;font-size:12.5px;">파일로 불러오기 (.json)</button>
+            <button type="button" id="exportFileBtn" class="btn" style="padding:9px;font-size:12.5px;">현재 목록 저장</button>
+          </div>
+          <textarea id="importCodeInput" class="ev-input" rows="2" placeholder="또는 GW1:... 불러오기 코드를 여기에 붙여넣기" style="font-size:11.5px;resize:vertical;"></textarea>
+          <button type="button" id="importCodeBtn" class="btn" style="padding:9px;font-size:12.5px;">코드로 불러오기</button>
+          <p id="importMsg" class="ev-msg"></p>
+        </div>
+      </details>
+
+      <details id="addEventDetails" class="ev-subdetails">
+        <summary>+ 새 가족 일정 추가</summary>
+        <div class="ev-subbody">
+          <form id="addEventForm" class="ev-form">
+            <input type="text" id="evNameInput" class="ev-input full" placeholder="이름 (예: 홍길동생신)" maxlength="20" required />
+            <select id="evCalInput" class="ev-select" aria-label="음력 양력 선택">
+              <option value="lunar">음력</option>
+              <option value="solar">양력</option>
+            </select>
+            <select id="evKindInput" class="ev-select" aria-label="일정 종류">
+              <option value="생신">생신</option>
+              <option value="생일">생일</option>
+              <option value="기제">기제</option>
+              <option value="기념일">기념일</option>
+            </select>
+            <div class="ev-form-row3">
+              <input type="number" id="evYearInput" class="ev-input" placeholder="연도(선택)" min="1900" max="2100" />
+              <input type="number" id="evMonthInput" class="ev-input" placeholder="월" min="1" max="12" required />
+              <input type="number" id="evDayInput" class="ev-input" placeholder="일" min="1" max="31" required />
+            </div>
+            <button type="submit" class="btn primary full" style="padding:10px;">추가하기</button>
+          </form>
+          <p id="evFormMsg" class="ev-msg"></p>
+        </div>
+      </details>
+    </section>
+
+    <details class="card hide-in-aod">
+      <summary>상세 · 원본 대조 정보</summary>
+      <div class="detail-body">
+        <dl id="detailList" class="kv"></dl>
+        <div>
+          <div style="font-size:12px;color:var(--muted);margin-bottom:6px;font-weight:600;">주요 확인 날짜 빠른 이동</div>
+          <div class="chips" id="quickChips"></div>
+        </div>
+      </div>
+    </details>
+
+    <section id="iosInstallCard" class="card ios-card hide-in-aod" aria-label="아이패드 홈 화면에 앱으로 추가">
+      <h3>아이패드 · 아이폰 앱으로 추가하기</h3>
+      <p>Safari 화면의 <strong>공유 버튼</strong>(네모에 위쪽 화살표 모양)을 누른 뒤 <strong>홈 화면에 추가 → 추가</strong>를 누르시면, 홈 화면에 <strong>경원력</strong> 아이콘이 생겨 전체 화면 앱처럼 바로 열립니다.</p>
+    </section>
+      </div>
+    </div>
+
+    <p class="footer-note hide-in-aod">
+      1944년 기준 경원력 · 서괘 60괘 · 6주 · 평년 5역/윤년 6역 천공역 규칙으로 <strong>모든 연도</strong>를 자동 계산합니다.<br />
+      기기의 현재 로컬 시각만 사용하며, 2027년 원본 참고 메모는 상세 정보에서 확인할 수 있습니다.
+      <br /><span id="offlineBadge" style="color:var(--ok);font-weight:600;display:none;">오프라인 저장 완료 — 이제 인터넷 없이도 열립니다.</span>
+    </p>
+  </main>
+
+  <script>
+    const GW_HEXAGRAMS = [
+  { num: 1,  hanja: "乾",   korean: "건",   symbol: "䷀", mask: 63 },
+  { num: 2,  hanja: "坤",   korean: "곤",   symbol: "䷁", mask: 0 },
+  { num: 3,  hanja: "屯",   korean: "둔",   symbol: "䷂", mask: 17 },
+  { num: 4,  hanja: "蒙",   korean: "몽",   symbol: "䷃", mask: 34 },
+  { num: 5,  hanja: "需",   korean: "수",   symbol: "䷄", mask: 23 },
+  { num: 6,  hanja: "訟",   korean: "송",   symbol: "䷅", mask: 58 },
+  { num: 7,  hanja: "師",   korean: "사",   symbol: "䷆", mask: 2 },
+  { num: 8,  hanja: "比",   korean: "비",   symbol: "䷇", mask: 16 },
+  { num: 9,  hanja: "小畜", korean: "소축", symbol: "䷈", mask: 55 },
+  { num: 10, hanja: "履",   korean: "리",   symbol: "䷉", mask: 59 },
+  { num: 11, hanja: "泰",   korean: "태",   symbol: "䷊", mask: 7 },
+  { num: 12, hanja: "否",   korean: "비",   symbol: "䷋", mask: 56 },
+  { num: 13, hanja: "同人", korean: "동인", symbol: "䷌", mask: 61 },
+  { num: 14, hanja: "大有", korean: "대유", symbol: "䷍", mask: 47 },
+  { num: 15, hanja: "謙",   korean: "겸",   symbol: "䷎", mask: 4 },
+  { num: 16, hanja: "豫",   korean: "예",   symbol: "䷏", mask: 8 },
+  { num: 17, hanja: "隨",   korean: "수",   symbol: "䷐", mask: 25 },
+  { num: 18, hanja: "蠱",   korean: "고",   symbol: "䷑", mask: 38 },
+  { num: 19, hanja: "臨",   korean: "임",   symbol: "䷒", mask: 3 },
+  { num: 20, hanja: "觀",   korean: "관",   symbol: "䷓", mask: 48 },
+  { num: 21, hanja: "噬嗑", korean: "서합", symbol: "䷔", mask: 41 },
+  { num: 22, hanja: "賁",   korean: "비",   symbol: "䷕", mask: 37 },
+  { num: 23, hanja: "剝",   korean: "박",   symbol: "䷖", mask: 32 },
+  { num: 24, hanja: "復",   korean: "복",   symbol: "䷗", mask: 1 },
+  { num: 25, hanja: "无妄", korean: "무망", symbol: "䷘", mask: 57 },
+  { num: 26, hanja: "大畜", korean: "대축", symbol: "䷙", mask: 39 },
+  { num: 27, hanja: "頤",   korean: "이",   symbol: "䷚", mask: 33 },
+  { num: 28, hanja: "大過", korean: "대과", symbol: "䷛", mask: 30 },
+  { num: 29, hanja: "坎",   korean: "감",   symbol: "䷜", mask: 18 },
+  { num: 30, hanja: "離",   korean: "이",   symbol: "䷝", mask: 45 },
+  { num: 31, hanja: "咸",   korean: "함",   symbol: "䷞", mask: 28 },
+  { num: 32, hanja: "恒",   korean: "항",   symbol: "䷟", mask: 14 },
+  { num: 33, hanja: "遯",   korean: "둔",   symbol: "䷠", mask: 60 },
+  { num: 34, hanja: "大壯", korean: "대장", symbol: "䷡", mask: 15 },
+  { num: 35, hanja: "晉",   korean: "진",   symbol: "䷢", mask: 40 },
+  { num: 36, hanja: "明夷", korean: "명이", symbol: "䷣", mask: 5 },
+  { num: 37, hanja: "家人", korean: "가인", symbol: "䷤", mask: 53 },
+  { num: 38, hanja: "睽",   korean: "규",   symbol: "䷥", mask: 43 },
+  { num: 39, hanja: "蹇",   korean: "건",   symbol: "䷦", mask: 20 },
+  { num: 40, hanja: "解",   korean: "해",   symbol: "䷧", mask: 10 },
+  { num: 41, hanja: "損",   korean: "손",   symbol: "䷨", mask: 35 },
+  { num: 42, hanja: "益",   korean: "익",   symbol: "䷩", mask: 49 },
+  { num: 43, hanja: "夬",   korean: "쾌",   symbol: "䷪", mask: 31 },
+  { num: 44, hanja: "姤",   korean: "구",   symbol: "䷫", mask: 62 },
+  { num: 45, hanja: "萃",   korean: "췌",   symbol: "䷬", mask: 24 },
+  { num: 46, hanja: "升",   korean: "승",   symbol: "䷭", mask: 6 },
+  { num: 47, hanja: "困",   korean: "곤",   symbol: "䷮", mask: 26 },
+  { num: 48, hanja: "井",   korean: "정",   symbol: "䷯", mask: 22 },
+  { num: 49, hanja: "革",   korean: "혁",   symbol: "䷰", mask: 29 },
+  { num: 50, hanja: "鼎",   korean: "정",   symbol: "䷱", mask: 46 },
+  { num: 51, hanja: "震",   korean: "진",   symbol: "䷲", mask: 9 },
+  { num: 52, hanja: "艮",   korean: "간",   symbol: "䷳", mask: 36 },
+  { num: 53, hanja: "漸",   korean: "점",   symbol: "䷴", mask: 52 },
+  { num: 54, hanja: "歸妹", korean: "귀매", symbol: "䷵", mask: 11 },
+  { num: 55, hanja: "豐",   korean: "풍",   symbol: "䷶", mask: 13 },
+  { num: 56, hanja: "旅",   korean: "려",   symbol: "䷷", mask: 44 },
+  { num: 57, hanja: "巽",   korean: "손",   symbol: "䷸", mask: 54 },
+  { num: 58, hanja: "兌",   korean: "태",   symbol: "䷹", mask: 27 },
+  { num: 59, hanja: "渙",   korean: "환",   symbol: "䷺", mask: 50 },
+  { num: 60, hanja: "節",   korean: "절",   symbol: "䷻", mask: 19 },
+  { num: 61, hanja: "中孚", korean: "중부", symbol: "䷼", mask: 51 },
+  { num: 62, hanja: "小過", korean: "소과", symbol: "䷽", mask: 12 },
+  { num: 63, hanja: "旣濟", korean: "기제", symbol: "䷾", mask: 21 },
+  { num: 64, hanja: "未濟", korean: "미제", symbol: "䷿", mask: 42 }
+];
+
+    const GW_2027_DATA = [
+  // 1월 (31일)
+  { m: 1, d: 1, h: 11, s: "transcribed" },
+  { m: 1, d: 2, h: 12, s: "transcribed" },
+  { m: 1, d: 3, h: 13, s: "transcribed" },
+  { m: 1, d: 4, h: 14, s: "transcribed" },
+  { m: 1, d: 5, h: 15, s: "transcribed" },
+  { m: 1, d: 6, h: 16, s: "transcribed" },
+  { m: 1, d: 7, h: 17, s: "transcribed" },
+  { m: 1, d: 8, h: 18, s: "transcribed" },
+  { m: 1, d: 9, h: 19, s: "transcribed" },
+  { m: 1, d: 10, h: 20, s: "transcribed" },
+  { m: 1, d: 11, h: 21, s: "transcribed" },
+  { m: 1, d: 12, h: 22, s: "transcribed" },
+  { m: 1, d: 13, h: 23, s: "transcribed" },
+  { m: 1, d: 14, h: 24, s: "transcribed" },
+  { m: 1, d: 15, h: 25, s: "transcribed" },
+  { m: 1, d: 16, h: 26, s: "transcribed" },
+  { m: 1, d: 17, h: 27, s: "transcribed" },
+  { m: 1, d: 18, h: 28, s: "transcribed" },
+  { m: 1, d: 19, h: 31, s: "directly_checked" },
+  { m: 1, d: 20, h: 32, s: "transcribed" },
+  { m: 1, d: 21, h: 33, s: "transcribed" },
+  { m: 1, d: 22, h: 34, s: "transcribed" },
+  { m: 1, d: 23, h: 35, s: "transcribed" },
+  { m: 1, d: 24, h: 36, s: "transcribed" },
+  { m: 1, d: 25, h: 37, s: "transcribed" },
+  { m: 1, d: 26, h: 38, s: "transcribed" },
+  { m: 1, d: 27, h: 39, s: "transcribed" },
+  { m: 1, d: 28, h: 40, s: "transcribed" },
+  { m: 1, d: 29, h: 41, s: "transcribed" },
+  { m: 1, d: 30, h: 42, s: "transcribed" },
+  { m: 1, d: 31, h: 43, s: "transcribed" },
+  // 2월 (28일)
+  { m: 2, d: 1, h: 44, s: "transcribed" },
+  { m: 2, d: 2, h: 45, s: "transcribed" },
+  { m: 2, d: 3, h: 46, s: "transcribed" },
+  { m: 2, d: 4, h: 47, s: "transcribed" },
+  { m: 2, d: 5, h: 48, s: "transcribed" },
+  { m: 2, d: 6, h: 49, s: "transcribed" },
+  { m: 2, d: 7, h: 50, s: "transcribed" },
+  { m: 2, d: 8, h: 51, s: "transcribed" },
+  { m: 2, d: 9, h: 52, s: "transcribed" },
+  { m: 2, d: 10, h: 53, s: "transcribed" },
+  { m: 2, d: 11, h: 54, s: "transcribed" },
+  { m: 2, d: 12, h: 55, s: "transcribed" },
+  { m: 2, d: 13, h: 56, s: "transcribed" },
+  { m: 2, d: 14, h: 57, s: "transcribed" },
+  { m: 2, d: 15, h: 58, s: "transcribed" },
+  { m: 2, d: 16, h: 59, s: "transcribed" },
+  { m: 2, d: 17, h: 60, s: "transcribed" },
+  { m: 2, d: 18, h: 61, s: "transcribed" },
+  { m: 2, d: 19, h: 62, s: "transcribed" },
+  { m: 2, d: 20, h: 44, s: "transcribed" },
+  { m: 2, d: 21, h: 33, s: "transcribed" },
+  { m: 2, d: 22, h: 12, s: "transcribed" },
+  { m: 2, d: 23, h: 20, s: "transcribed" },
+  { m: 2, d: 24, h: 23, s: "transcribed" },
+  { m: 2, d: 25, h: 24, s: "transcribed" },
+  { m: 2, d: 26, h: 25, s: "transcribed" },
+  { m: 2, d: 27, h: 26, s: "transcribed" },
+  { m: 2, d: 28, h: 27, s: "transcribed" },
+  // 3월 (31일)
+  { m: 3, d: 1, h: 28, s: "transcribed" },
+  { m: 3, d: 2, h: 31, s: "transcribed" },
+  { m: 3, d: 3, h: 32, s: "transcribed" },
+  { m: 3, d: 4, h: 33, s: "transcribed" },
+  { m: 3, d: 5, h: 34, s: "transcribed" },
+  { m: 3, d: 6, h: 35, s: "transcribed" },
+  { m: 3, d: 7, h: 36, s: "transcribed" },
+  { m: 3, d: 8, h: 37, s: "transcribed" },
+  { m: 3, d: 9, h: 38, s: "transcribed" },
+  { m: 3, d: 10, h: 39, s: "transcribed" },
+  { m: 3, d: 11, h: 40, s: "transcribed" },
+  { m: 3, d: 12, h: 41, s: "transcribed" },
+  { m: 3, d: 13, h: 42, s: "transcribed" },
+  { m: 3, d: 14, h: 43, s: "transcribed" },
+  { m: 3, d: 15, h: 44, s: "transcribed" },
+  { m: 3, d: 16, h: 45, s: "transcribed" },
+  { m: 3, d: 17, h: 46, s: "transcribed" },
+  { m: 3, d: 18, h: 47, s: "transcribed" },
+  { m: 3, d: 19, h: 48, s: "transcribed" },
+  { m: 3, d: 20, h: 49, s: "transcribed" },
+  { m: 3, d: 21, h: 50, s: "transcribed" },
+  { m: 3, d: 22, h: 51, s: "transcribed" },
+  { m: 3, d: 23, h: 52, s: "transcribed" },
+  { m: 3, d: 24, h: 53, s: "transcribed" },
+  { m: 3, d: 25, h: 54, s: "transcribed" },
+  { m: 3, d: 26, h: 55, s: "transcribed" },
+  { m: 3, d: 27, h: 56, s: "transcribed" },
+  { m: 3, d: 28, h: 57, s: "transcribed" },
+  { m: 3, d: 29, h: 58, s: "transcribed" },
+  { m: 3, d: 30, h: 59, s: "transcribed" },
+  { m: 3, d: 31, h: 60, s: "transcribed" },
+  // 4월 (30일)
+  { m: 4, d: 1, h: 61, s: "transcribed" },
+  { m: 4, d: 2, h: 62, s: "transcribed" },
+  { m: 4, d: 3, h: 1, s: "transcribed" },
+  { m: 4, d: 4, h: 2, s: "transcribed" },
+  { m: 4, d: 5, h: 3, s: "transcribed" },
+  { m: 4, d: 6, h: 4, s: "transcribed" },
+  { m: 4, d: 7, h: 5, s: "transcribed" },
+  { m: 4, d: 8, h: 6, s: "transcribed" },
+  { m: 4, d: 9, h: 7, s: "transcribed" },
+  { m: 4, d: 10, h: 8, s: "transcribed" },
+  { m: 4, d: 11, h: 9, s: "transcribed" },
+  { m: 4, d: 12, h: 10, s: "transcribed" },
+  { m: 4, d: 13, h: 11, s: "transcribed" },
+  { m: 4, d: 14, h: 12, s: "transcribed" },
+  { m: 4, d: 15, h: 13, s: "transcribed" },
+  { m: 4, d: 16, h: 14, s: "transcribed" },
+  { m: 4, d: 17, h: 15, s: "transcribed" },
+  { m: 4, d: 18, h: 16, s: "transcribed" },
+  { m: 4, d: 19, h: 17, s: "transcribed" },
+  { m: 4, d: 20, h: 18, s: "transcribed" },
+  { m: 4, d: 21, h: 19, s: "transcribed" },
+  { m: 4, d: 22, h: 20, s: "transcribed" },
+  { m: 4, d: 23, h: 21, s: "transcribed" },
+  { m: 4, d: 24, h: 22, s: "transcribed" },
+  { m: 4, d: 25, h: 23, s: "transcribed" },
+  { m: 4, d: 26, h: 19, s: "directly_checked" },
+  { m: 4, d: 27, h: 20, s: "transcribed" },
+  { m: 4, d: 28, h: 21, s: "transcribed" },
+  { m: 4, d: 29, h: 22, s: "transcribed" },
+  { m: 4, d: 30, h: 23, s: "transcribed" },
+  // 5월 (31일)
+  { m: 5, d: 1, h: 24, s: "transcribed" },
+  { m: 5, d: 2, h: 25, s: "transcribed" },
+  { m: 5, d: 3, h: 26, s: "transcribed" },
+  { m: 5, d: 4, h: 27, s: "transcribed" },
+  { m: 5, d: 5, h: 28, s: "transcribed" },
+  { m: 5, d: 6, h: 31, s: "transcribed" },
+  { m: 5, d: 7, h: 32, s: "transcribed" },
+  { m: 5, d: 8, h: 33, s: "transcribed" },
+  { m: 5, d: 9, h: 34, s: "variant" },
+  { m: 5, d: 10, h: 35, s: "variant" },
+  { m: 5, d: 11, h: 36, s: "transcribed" },
+  { m: 5, d: 12, h: 37, s: "transcribed" },
+  { m: 5, d: 13, h: 38, s: "transcribed" },
+  { m: 5, d: 14, h: 39, s: "transcribed" },
+  { m: 5, d: 15, h: 40, s: "transcribed" },
+  { m: 5, d: 16, h: 41, s: "transcribed" },
+  { m: 5, d: 17, h: 42, s: "transcribed" },
+  { m: 5, d: 18, h: 43, s: "transcribed" },
+  { m: 5, d: 19, h: 44, s: "transcribed" },
+  { m: 5, d: 20, h: 45, s: "transcribed" },
+  { m: 5, d: 21, h: 46, s: "transcribed" },
+  { m: 5, d: 22, h: 47, s: "transcribed" },
+  { m: 5, d: 23, h: 48, s: "directly_checked" },
+  { m: 5, d: 24, h: 49, s: "transcribed" },
+  { m: 5, d: 25, h: 50, s: "transcribed" },
+  { m: 5, d: 26, h: 51, s: "transcribed" },
+  { m: 5, d: 27, h: 52, s: "transcribed" },
+  { m: 5, d: 28, h: 53, s: "transcribed" },
+  { m: 5, d: 29, h: 54, s: "transcribed" },
+  { m: 5, d: 30, h: 55, s: "transcribed" },
+  { m: 5, d: 31, h: 56, s: "transcribed" },
+  // 6월 (30일)
+  { m: 6, d: 1, h: 57, s: "transcribed" },
+  { m: 6, d: 2, h: 58, s: "transcribed" },
+  { m: 6, d: 3, h: 59, s: "transcribed" },
+  { m: 6, d: 4, h: 60, s: "transcribed" },
+  { m: 6, d: 5, h: 61, s: "transcribed" },
+  { m: 6, d: 6, h: 62, s: "transcribed" },
+  { m: 6, d: 7, h: 1, s: "transcribed" },
+  { m: 6, d: 8, h: 2, s: "transcribed" },
+  { m: 6, d: 9, h: 3, s: "transcribed" },
+  { m: 6, d: 10, h: 4, s: "transcribed" },
+  { m: 6, d: 11, h: 5, s: "transcribed" },
+  { m: 6, d: 12, h: 6, s: "transcribed" },
+  { m: 6, d: 13, h: 7, s: "transcribed" },
+  { m: 6, d: 14, h: 8, s: "transcribed" },
+  { m: 6, d: 15, h: 9, s: "transcribed" },
+  { m: 6, d: 16, h: 10, s: "transcribed" },
+  { m: 6, d: 17, h: 11, s: "transcribed" },
+  { m: 6, d: 18, h: 12, s: "transcribed" },
+  { m: 6, d: 19, h: 13, s: "transcribed" },
+  { m: 6, d: 20, h: 14, s: "transcribed" },
+  { m: 6, d: 21, h: 15, s: "transcribed" },
+  { m: 6, d: 22, h: 16, s: "transcribed" },
+  { m: 6, d: 23, h: 17, s: "transcribed" },
+  { m: 6, d: 24, h: 18, s: "transcribed" },
+  { m: 6, d: 25, h: 11, s: "transcribed" },
+  { m: 6, d: 26, h: 12, s: "transcribed" },
+  { m: 6, d: 27, h: 13, s: "transcribed" },
+  { m: 6, d: 28, h: 14, s: "transcribed" },
+  { m: 6, d: 29, h: 15, s: "transcribed" },
+  { m: 6, d: 30, h: 16, s: "transcribed" },
+  // 7월 (31일)
+  { m: 7, d: 1, h: 17, s: "transcribed" },
+  { m: 7, d: 2, h: 18, s: "transcribed" },
+  { m: 7, d: 3, h: 19, s: "transcribed" },
+  { m: 7, d: 4, h: 20, s: "transcribed" },
+  { m: 7, d: 5, h: 21, s: "transcribed" },
+  { m: 7, d: 6, h: 22, s: "transcribed" },
+  { m: 7, d: 7, h: 23, s: "transcribed" },
+  { m: 7, d: 8, h: 24, s: "transcribed" },
+  { m: 7, d: 9, h: 25, s: "transcribed" },
+  { m: 7, d: 10, h: 26, s: "transcribed" },
+  { m: 7, d: 11, h: 27, s: "transcribed" },
+  { m: 7, d: 12, h: 28, s: "transcribed" },
+  { m: 7, d: 13, h: 31, s: "directly_checked" },
+  { m: 7, d: 14, h: 32, s: "transcribed" },
+  { m: 7, d: 15, h: 33, s: "transcribed" },
+  { m: 7, d: 16, h: 34, s: "transcribed" },
+  { m: 7, d: 17, h: 35, s: "transcribed" },
+  { m: 7, d: 18, h: 36, s: "transcribed" },
+  { m: 7, d: 19, h: 37, s: "transcribed" },
+  { m: 7, d: 20, h: 38, s: "transcribed" },
+  { m: 7, d: 21, h: 39, s: "transcribed" },
+  { m: 7, d: 22, h: 40, s: "transcribed" },
+  { m: 7, d: 23, h: 41, s: "transcribed" },
+  { m: 7, d: 24, h: 42, s: "transcribed" },
+  { m: 7, d: 25, h: 43, s: "transcribed" },
+  { m: 7, d: 26, h: 44, s: "transcribed" },
+  { m: 7, d: 27, h: 45, s: "transcribed" },
+  { m: 7, d: 28, h: 46, s: "transcribed" },
+  { m: 7, d: 29, h: 47, s: "transcribed" },
+  { m: 7, d: 30, h: 48, s: "transcribed" },
+  { m: 7, d: 31, h: 49, s: "transcribed" },
+  // 8월 (31일)
+  { m: 8, d: 1, h: 50, s: "transcribed" },
+  { m: 8, d: 2, h: 51, s: "transcribed" },
+  { m: 8, d: 3, h: 52, s: "transcribed" },
+  { m: 8, d: 4, h: 53, s: "transcribed" },
+  { m: 8, d: 5, h: 54, s: "transcribed" },
+  { m: 8, d: 6, h: 55, s: "transcribed" },
+  { m: 8, d: 7, h: 56, s: "transcribed" },
+  { m: 8, d: 8, h: 57, s: "transcribed" },
+  { m: 8, d: 9, h: 58, s: "transcribed" },
+  { m: 8, d: 10, h: 59, s: "transcribed" },
+  { m: 8, d: 11, h: 60, s: "transcribed" },
+  { m: 8, d: 12, h: 61, s: "transcribed" },
+  { m: 8, d: 13, h: 62, s: "transcribed" },
+  { m: 8, d: 14, h: 1, s: "transcribed" },
+  { m: 8, d: 15, h: 2, s: "transcribed" },
+  { m: 8, d: 16, h: 3, s: "transcribed" },
+  { m: 8, d: 17, h: 4, s: "transcribed" },
+  { m: 8, d: 18, h: 5, s: "transcribed" },
+  { m: 8, d: 19, h: 6, s: "transcribed" },
+  { m: 8, d: 20, h: 7, s: "transcribed" },
+  { m: 8, d: 21, h: 8, s: "transcribed" },
+  { m: 8, d: 22, h: 9, s: "transcribed" },
+  { m: 8, d: 23, h: 10, s: "transcribed" },
+  { m: 8, d: 24, h: 34, s: "transcribed" },
+  { m: 8, d: 25, h: 35, s: "transcribed" },
+  { m: 8, d: 26, h: 36, s: "transcribed" },
+  { m: 8, d: 27, h: 37, s: "transcribed" },
+  { m: 8, d: 28, h: 38, s: "transcribed" },
+  { m: 8, d: 29, h: 39, s: "transcribed" },
+  { m: 8, d: 30, h: 40, s: "transcribed" },
+  { m: 8, d: 31, h: 41, s: "transcribed" },
+  // 9월 (30일)
+  { m: 9, d: 1, h: 42, s: "uncertain" },
+  { m: 9, d: 2, h: 43, s: "uncertain" },
+  { m: 9, d: 3, h: 44, s: "uncertain" },
+  { m: 9, d: 4, h: 45, s: "uncertain" },
+  { m: 9, d: 5, h: 46, s: "transcribed" },
+  { m: 9, d: 6, h: 47, s: "transcribed" },
+  { m: 9, d: 7, h: 48, s: "transcribed" },
+  { m: 9, d: 8, h: 49, s: "transcribed" },
+  { m: 9, d: 9, h: 50, s: "transcribed" },
+  { m: 9, d: 10, h: 51, s: "transcribed" },
+  { m: 9, d: 11, h: 52, s: "transcribed" },
+  { m: 9, d: 12, h: 53, s: "transcribed" },
+  { m: 9, d: 13, h: 54, s: "transcribed" },
+  { m: 9, d: 14, h: 55, s: "transcribed" },
+  { m: 9, d: 15, h: 56, s: "transcribed" },
+  { m: 9, d: 16, h: 57, s: "transcribed" },
+  { m: 9, d: 17, h: 58, s: "transcribed" },
+  { m: 9, d: 18, h: 59, s: "transcribed" },
+  { m: 9, d: 19, h: 60, s: "transcribed" },
+  { m: 9, d: 20, h: 61, s: "transcribed" },
+  { m: 9, d: 21, h: 62, s: "transcribed" },
+  { m: 9, d: 22, h: 1, s: "transcribed" },
+  { m: 9, d: 23, h: 2, s: "transcribed" },
+  { m: 9, d: 24, h: 3, s: "transcribed" },
+  { m: 9, d: 25, h: 4, s: "transcribed" },
+  { m: 9, d: 26, h: 5, s: "transcribed" },
+  { m: 9, d: 27, h: 6, s: "transcribed" },
+  { m: 9, d: 28, h: 7, s: "transcribed" },
+  { m: 9, d: 29, h: 8, s: "transcribed" },
+  { m: 9, d: 30, h: 9, s: "transcribed" },
+  // 10월 (31일)
+  { m: 10, d: 1, h: 10, s: "transcribed" },
+  { m: 10, d: 2, h: 11, s: "transcribed" },
+  { m: 10, d: 3, h: 12, s: "transcribed" },
+  { m: 10, d: 4, h: 13, s: "transcribed" },
+  { m: 10, d: 5, h: 14, s: "transcribed" },
+  { m: 10, d: 6, h: 15, s: "transcribed" },
+  { m: 10, d: 7, h: 16, s: "transcribed" },
+  { m: 10, d: 8, h: 17, s: "transcribed" },
+  { m: 10, d: 9, h: 18, s: "transcribed" },
+  { m: 10, d: 10, h: 19, s: "transcribed" },
+  { m: 10, d: 11, h: 20, s: "transcribed" },
+  { m: 10, d: 12, h: 21, s: "transcribed" },
+  { m: 10, d: 13, h: 22, s: "transcribed" },
+  { m: 10, d: 14, h: 23, s: "transcribed" },
+  { m: 10, d: 15, h: 24, s: "transcribed" },
+  { m: 10, d: 16, h: 25, s: "transcribed" },
+  { m: 10, d: 17, h: 26, s: "transcribed" },
+  { m: 10, d: 18, h: 27, s: "transcribed" },
+  { m: 10, d: 19, h: 28, s: "transcribed" },
+  { m: 10, d: 20, h: 31, s: "transcribed" },
+  { m: 10, d: 21, h: 32, s: "transcribed" },
+  { m: 10, d: 22, h: 33, s: "transcribed" },
+  { m: 10, d: 23, h: 43, s: "transcribed" },
+  { m: 10, d: 24, h: 44, s: "transcribed" },
+  { m: 10, d: 25, h: 45, s: "uncertain" },
+  { m: 10, d: 26, h: 46, s: "transcribed" },
+  { m: 10, d: 27, h: 47, s: "transcribed" },
+  { m: 10, d: 28, h: 48, s: "transcribed" },
+  { m: 10, d: 29, h: 49, s: "transcribed" },
+  { m: 10, d: 30, h: 50, s: "transcribed" },
+  { m: 10, d: 31, h: 51, s: "transcribed" },
+  // 11월 (30일 · 이전 대조)
+  { m: 11, d: 1, h: 52, s: "prior_crosschecked" },
+  { m: 11, d: 2, h: 53, s: "prior_crosschecked" },
+  { m: 11, d: 3, h: 54, s: "prior_crosschecked" },
+  { m: 11, d: 4, h: 55, s: "prior_crosschecked" },
+  { m: 11, d: 5, h: 56, s: "prior_crosschecked" },
+  { m: 11, d: 6, h: 57, s: "prior_crosschecked" },
+  { m: 11, d: 7, h: 58, s: "prior_crosschecked" },
+  { m: 11, d: 8, h: 59, s: "prior_crosschecked" },
+  { m: 11, d: 9, h: 60, s: "prior_crosschecked" },
+  { m: 11, d: 10, h: 61, s: "prior_crosschecked" },
+  { m: 11, d: 11, h: 62, s: "prior_crosschecked" },
+  { m: 11, d: 12, h: 1, s: "prior_crosschecked" },
+  { m: 11, d: 13, h: 2, s: "prior_crosschecked" },
+  { m: 11, d: 14, h: 3, s: "prior_crosschecked" },
+  { m: 11, d: 15, h: 4, s: "prior_crosschecked" },
+  { m: 11, d: 16, h: 5, s: "prior_crosschecked" },
+  { m: 11, d: 17, h: 6, s: "prior_crosschecked" },
+  { m: 11, d: 18, h: 7, s: "prior_crosschecked" },
+  { m: 11, d: 19, h: 8, s: "prior_crosschecked" },
+  { m: 11, d: 20, h: 9, s: "prior_crosschecked" },
+  { m: 11, d: 21, h: 10, s: "prior_crosschecked" },
+  { m: 11, d: 22, h: 11, s: "prior_crosschecked" },
+  { m: 11, d: 23, h: 12, s: "prior_crosschecked" },
+  { m: 11, d: 24, h: 13, s: "prior_crosschecked" },
+  { m: 11, d: 25, h: 14, s: "prior_crosschecked" },
+  { m: 11, d: 26, h: 15, s: "prior_crosschecked" },
+  { m: 11, d: 27, h: 16, s: "prior_crosschecked" },
+  { m: 11, d: 28, h: 17, s: "prior_crosschecked" },
+  { m: 11, d: 29, h: 18, s: "prior_crosschecked" },
+  { m: 11, d: 30, h: 19, s: "prior_crosschecked" },
+  // 12월 (31일 · 이전 대조)
+  { m: 12, d: 1, h: 20, s: "prior_crosschecked" },
+  { m: 12, d: 2, h: 21, s: "prior_crosschecked" },
+  { m: 12, d: 3, h: 22, s: "prior_crosschecked" },
+  { m: 12, d: 4, h: 23, s: "prior_crosschecked" },
+  { m: 12, d: 5, h: 24, s: "prior_crosschecked" },
+  { m: 12, d: 6, h: 25, s: "prior_crosschecked" },
+  { m: 12, d: 7, h: 26, s: "prior_crosschecked" },
+  { m: 12, d: 8, h: 27, s: "prior_crosschecked" },
+  { m: 12, d: 9, h: 28, s: "prior_crosschecked" },
+  { m: 12, d: 10, h: 31, s: "prior_crosschecked" },
+  { m: 12, d: 11, h: 32, s: "prior_crosschecked" },
+  { m: 12, d: 12, h: 33, s: "prior_crosschecked" },
+  { m: 12, d: 13, h: 34, s: "prior_crosschecked" },
+  { m: 12, d: 14, h: 35, s: "prior_crosschecked" },
+  { m: 12, d: 15, h: 36, s: "prior_crosschecked" },
+  { m: 12, d: 16, h: 37, s: "prior_crosschecked" },
+  { m: 12, d: 17, h: 38, s: "prior_crosschecked" },
+  { m: 12, d: 18, h: 39, s: "prior_crosschecked" },
+  { m: 12, d: 19, h: 40, s: "prior_crosschecked" },
+  { m: 12, d: 20, h: 41, s: "prior_crosschecked" },
+  { m: 12, d: 21, h: 42, s: "prior_crosschecked" },
+  { m: 12, d: 22, h: 1, s: "prior_crosschecked" },
+  { m: 12, d: 23, h: 2, s: "prior_crosschecked" },
+  { m: 12, d: 24, h: 3, s: "prior_crosschecked" },
+  { m: 12, d: 25, h: 4, s: "prior_crosschecked" },
+  { m: 12, d: 26, h: 5, s: "prior_crosschecked" },
+  { m: 12, d: 27, h: 6, s: "prior_crosschecked" },
+  { m: 12, d: 28, h: 7, s: "prior_crosschecked" },
+  { m: 12, d: 29, h: 8, s: "prior_crosschecked" },
+  { m: 12, d: 30, h: 9, s: "prior_crosschecked" },
+  { m: 12, d: 31, h: 10, s: "prior_crosschecked" }
+];
+
+    const GW_LUNAR_TABLE = {"1900":[1900,1,31,8,"0100101101101"],"1901":[1901,2,19,0,"010010101110"],"1902":[1902,2,8,0,"101001010111"],"1903":[1903,1,29,5,"0101001001101"],"1904":[1904,2,16,0,"110100100110"],"1905":[1905,2,4,0,"110110010101"],"1906":[1906,1,25,4,"0110101010101"],"1907":[1907,2,13,0,"010101101010"],"1908":[1908,2,2,0,"100110101101"],"1909":[1909,1,22,2,"0100101011101"],"1910":[1910,2,10,0,"010010101110"],"1911":[1911,1,30,6,"1010010011011"],"1912":[1912,2,18,0,"101001001101"],"1913":[1913,2,6,0,"110100100101"],"1914":[1914,1,26,5,"1101100101001"],"1915":[1915,2,14,0,"101101010101"],"1916":[1916,2,4,0,"010101101010"],"1917":[1917,1,23,2,"1001011011010"],"1918":[1918,2,11,0,"100101011101"],"1919":[1919,2,1,7,"0100101011011"],"1920":[1920,2,20,0,"010010011011"],"1921":[1921,2,8,0,"101001001011"],"1922":[1922,1,28,5,"1011001001011"],"1923":[1923,2,16,0,"011010101001"],"1924":[1924,2,5,0,"101011010100"],"1925":[1925,1,24,4,"1011010110101"],"1926":[1926,2,13,0,"001010110110"],"1927":[1927,2,2,0,"100101011011"],"1928":[1928,1,23,2,"0100100110111"],"1929":[1929,2,10,0,"010010010111"],"1930":[1930,1,30,6,"0110010010110"],"1931":[1931,2,17,0,"111001001010"],"1932":[1932,2,6,0,"111010100101"],"1933":[1933,1,26,5,"0110110101001"],"1934":[1934,2,14,0,"010110110101"],"1935":[1935,2,4,0,"001010110110"],"1936":[1936,1,24,3,"1001010101110"],"1937":[1937,2,11,0,"100100101110"],"1938":[1938,1,31,7,"1100100101101"],"1939":[1939,2,19,0,"110010010101"],"1940":[1940,2,8,0,"110101001010"],"1941":[1941,1,27,6,"1101101001010"],"1942":[1942,2,15,0,"101101101001"],"1943":[1943,2,5,0,"010101101101"],"1944":[1944,1,26,4,"0010101011011"],"1945":[1945,2,13,0,"001001011101"],"1946":[1946,2,2,0,"100100101101"],"1947":[1947,1,22,2,"1100100101011"],"1948":[1948,2,10,0,"101010010101"],"1949":[1949,1,29,7,"1101010010101"],"1950":[1950,2,17,0,"101101001010"],"1951":[1951,2,6,0,"101101010101"],"1952":[1952,1,27,5,"0101011010101"],"1953":[1953,2,14,0,"010011011011"],"1954":[1954,2,4,0,"001001011011"],"1955":[1955,1,24,3,"1001001010111"],"1956":[1956,2,12,0,"010100101011"],"1957":[1957,1,31,8,"1010100101011"],"1958":[1958,2,19,0,"011010010101"],"1959":[1959,2,8,0,"011010101010"],"1960":[1960,1,28,6,"1010110101010"],"1961":[1961,2,15,0,"101010110101"],"1962":[1962,2,5,0,"010010110110"],"1963":[1963,1,25,4,"1010010101110"],"1964":[1964,2,13,0,"101001010111"],"1965":[1965,2,2,0,"010100100111"],"1966":[1966,1,22,3,"0110100100110"],"1967":[1967,2,9,0,"110110010101"],"1968":[1968,1,30,7,"0110101010101"],"1969":[1969,2,17,0,"010101101010"],"1970":[1970,2,6,0,"100110101101"],"1971":[1971,1,27,5,"0100101011101"],"1972":[1972,2,15,0,"010010101110"],"1973":[1973,2,3,0,"101001001110"],"1974":[1974,1,23,4,"1101001001101"],"1975":[1975,2,11,0,"110100100101"],"1976":[1976,1,31,8,"1101010101001"],"1977":[1977,2,18,0,"101101010100"],"1978":[1978,2,7,0,"110101101010"],"1979":[1979,1,28,6,"1001011011010"],"1980":[1980,2,16,0,"100101011011"],"1981":[1981,2,5,0,"010010011011"],"1982":[1982,1,25,4,"1010010011011"],"1983":[1983,2,13,0,"101001001011"],"1984":[1984,2,2,10,"1011001001011"],"1985":[1985,2,20,0,"011010100101"],"1986":[1986,2,9,0,"011011010100"],"1987":[1987,1,29,6,"1011010110101"],"1988":[1988,2,18,0,"001010110110"],"1989":[1989,2,6,0,"100101011011"],"1990":[1990,1,27,5,"0100100110111"],"1991":[1991,2,15,0,"010010010111"],"1992":[1992,2,4,0,"011001001011"],"1993":[1993,1,23,3,"0110101001010"],"1994":[1994,2,10,0,"111010100101"],"1995":[1995,1,31,8,"0110110101001"],"1996":[1996,2,19,0,"010110101101"],"1997":[1997,2,8,0,"001010110110"],"1998":[1998,1,28,5,"1001001101110"],"1999":[1999,2,16,0,"100100101110"],"2000":[2000,2,5,0,"110010010110"],"2001":[2001,1,24,4,"1110010010101"],"2002":[2002,2,12,0,"110101001010"],"2003":[2003,2,1,0,"110110100101"],"2004":[2004,1,22,2,"0101101010101"],"2005":[2005,2,9,0,"010101101100"],"2006":[2006,1,29,7,"1010101011011"],"2007":[2007,2,18,0,"001001011101"],"2008":[2008,2,7,0,"100100101101"],"2009":[2009,1,26,5,"1100100101011"],"2010":[2010,2,14,0,"101010010101"],"2011":[2011,2,3,0,"101101001010"],"2012":[2012,1,23,3,"1011101001010"],"2013":[2013,2,10,0,"101101010101"],"2014":[2014,1,31,9,"0101010110101"],"2015":[2015,2,19,0,"010010111010"],"2016":[2016,2,8,0,"101001011011"],"2017":[2017,1,28,5,"0101001010111"],"2018":[2018,2,16,0,"010100101011"],"2019":[2019,2,5,0,"101010010101"],"2020":[2020,1,25,4,"1011010010101"],"2021":[2021,2,12,0,"011010101010"],"2022":[2022,2,1,0,"101011010101"],"2023":[2023,1,22,2,"0101010110101"],"2024":[2024,2,10,0,"010010110110"],"2025":[2025,1,29,6,"1010010101110"],"2026":[2026,2,17,0,"101001010111"],"2027":[2027,2,7,0,"010100100111"],"2028":[2028,1,27,5,"0110100100110"],"2029":[2029,2,13,0,"110110010011"],"2030":[2030,2,3,0,"010110101010"],"2031":[2031,1,23,3,"1010101101010"],"2032":[2032,2,11,0,"100101101101"],"2033":[2033,1,31,11,"0100101011101"],"2034":[2034,2,19,0,"010010101110"],"2035":[2035,2,8,0,"101001001101"],"2036":[2036,1,28,6,"1101001001101"],"2037":[2037,2,15,0,"110100100101"],"2038":[2038,2,4,0,"110101010010"],"2039":[2039,1,24,5,"1101101010100"],"2040":[2040,2,12,0,"101101101010"],"2041":[2041,2,1,0,"100101101101"],"2042":[2042,1,22,2,"0100101011011"],"2043":[2043,2,10,0,"010010011011"],"2044":[2044,1,30,7,"1010010010111"],"2045":[2045,2,17,0,"101001001011"],"2046":[2046,2,6,0,"101100100101"],"2047":[2047,1,26,5,"1011010100101"],"2048":[2048,2,14,0,"011011010100"],"2049":[2049,2,2,0,"101011011010"],"2050":[2050,1,23,3,"1001010110100"]};
+
+    const _holidayCache = new Map();
+
+    function solarToLunar(y, m, d) {
+      const target = Date.UTC(y, m - 1, d);
+      for (const ly of [y, y - 1]) {
+        const row = GW_LUNAR_TABLE[String(ly)];
+        if (!row) continue;
+        const [sy, sm, sd, leapM, bits] = row;
+        const start = Date.UTC(sy, sm - 1, sd);
+        let diff = Math.round((target - start) / 86400000);
+        if (diff < 0) continue;
+        let idx = 0;
+        for (let lm = 1; lm <= 12; lm++) {
+          const dim = bits[idx++] === "1" ? 30 : 29;
+          if (diff < dim) {
+            return { year: ly, month: lm, day: diff + 1, isLeap: false, monthDays: dim, text: `음 ${lm}.${diff + 1}` };
+          }
+          diff -= dim;
+          if (leapM === lm) {
+            const ldim = bits[idx++] === "1" ? 30 : 29;
+            if (diff < ldim) {
+              return { year: ly, month: lm, day: diff + 1, isLeap: true, monthDays: ldim, text: `음 윤${lm}.${diff + 1}` };
+            }
+            diff -= ldim;
+          }
+        }
+      }
+      return null;
+    }
+
+    function getYearHolidays(year) {
+      if (_holidayCache.has(year)) return _holidayCache.get(year);
+      const labels = new Map();
+      const add = (dt, name) => {
+        if (dt.getUTCFullYear() !== year) return;
+        const key = `${dt.getUTCMonth() + 1}-${dt.getUTCDate()}`;
+        if (!labels.has(key)) labels.set(key, []);
+        const arr = labels.get(key);
+        if (!arr.includes(name)) arr.push(name);
+      };
+      const addDays = (dt, n) => new Date(dt.getTime() + n * 86400000);
+
+      const solarFixed = [
+        [1, 1, "신정", false], [3, 1, "삼일절", true], [5, 5, "어린이날", true],
+        [6, 6, "현충일", false], [8, 15, "광복절", true], [10, 3, "개천절", true],
+        [10, 9, "한글날", true], [12, 25, "성탄절", true]
+      ];
+      const subEvents = [];
+      for (const [m, d, name, hasSub] of solarFixed) {
+        const dt = new Date(Date.UTC(year, m - 1, d));
+        add(dt, name);
+        if (hasSub) subEvents.push({ grp: [dt], trigSat: true });
+      }
+
+      let cur = new Date(Date.UTC(year, 0, 1));
+      while (cur.getUTCFullYear() === year) {
+        const ln = solarToLunar(cur.getUTCFullYear(), cur.getUTCMonth() + 1, cur.getUTCDate());
+        if (ln && !ln.isLeap) {
+          if (ln.month === 1 && ln.day === 1) {
+            const grp = [addDays(cur, -1), new Date(cur), addDays(cur, 1)];
+            add(grp[0], "설날 연휴"); add(grp[1], "설날"); add(grp[2], "설날 연휴");
+            subEvents.push({ grp, trigSat: false });
+          } else if (ln.month === 4 && ln.day === 8) {
+            add(cur, "부처님오신날");
+            subEvents.push({ grp: [new Date(cur)], trigSat: true });
+          } else if (ln.month === 8 && ln.day === 15) {
+            const grp = [addDays(cur, -1), new Date(cur), addDays(cur, 1)];
+            add(grp[0], "추석 연휴"); add(grp[1], "추석"); add(grp[2], "추석 연휴");
+            subEvents.push({ grp, trigSat: false });
+          }
+        }
+        cur = addDays(cur, 1);
+      }
+
+      const handledOverlaps = new Set();
+      subEvents.sort((a, b) => (b.grp.length - a.grp.length) || (a.grp[0] - b.grp[0]));
+      for (const ev of subEvents) {
+        let needSub = false;
+        for (const gdt of ev.grp) {
+          const key = `${gdt.getUTCMonth() + 1}-${gdt.getUTCDate()}`;
+          const wd = gdt.getUTCDay(); // 0=Sun, 6=Sat
+          const hasOverlap = (labels.get(key) || []).length > 1;
+          if (wd === 0 || (ev.trigSat && wd === 6) || (hasOverlap && !handledOverlaps.has(key))) {
+            needSub = true;
+          }
+          if (hasOverlap) handledOverlaps.add(key);
+        }
+        if (needSub) {
+          let cand = addDays(ev.grp[ev.grp.length - 1], 1);
+          while (cand.getUTCDay() === 0 || cand.getUTCDay() === 6 || labels.has(`${cand.getUTCMonth() + 1}-${cand.getUTCDate()}`)) {
+            cand = addDays(cand, 1);
+          }
+          add(cand, "대체공휴일");
+        }
+      }
+
+      const result = new Map();
+      for (const [k, arr] of labels.entries()) result.set(k, arr.join("·"));
+      _holidayCache.set(year, result);
+      return result;
+    }
+
+    const HEX_BY_NUM = new Map(GW_HEXAGRAMS.map((h) => [h.num, h]));
+    const DATA_2027_MAP = new Map(GW_2027_DATA.map((e) => [`${e.m}-${e.d}`, e]));
+    const WEEKDAYS_KO = ["일", "월", "화", "수", "목", "금", "토"];
+
+    const CHEONGONG_CANDIDATES = {
+      20: { num: 44, name: "구(姤)" },
+      21: { num: 33, name: "둔(遯)" },
+      22: { num: 12, name: "비(否)" },
+      23: { num: 20, name: "관(觀)" },
+      24: { num: 23, name: "박(剝)" },
+      25: { num: 2,  name: "곤(坤)" }
+    };
+
+    const VERIFY_LABELS = {
+      directly_checked: { text: "직접 확인됨", cls: "ok" },
+      prior_crosschecked: { text: "이전 대조 완료 (11·12월)", cls: "ok" },
+      transcribed: { text: "그림 판독 전사", cls: "ok" },
+      variant: { text: "표기 대조 필요 (異體字)", cls: "warn" },
+      uncertain: { text: "원본 대조 필요 (불확실 후보)", cls: "warn" }
+    };
+
+    const QUICK_DATES = [
+      { date: "2027-01-19", label: "1/19 함(직접확인)", cls: "" },
+      { date: "2027-02-25", label: "2/25 천공·복주 중복", cls: "warn" },
+      { date: "2027-04-25", label: "4/25 복·임 중복", cls: "warn" },
+      { date: "2027-04-26", label: "4/26 임(직접확인)", cls: "" },
+      { date: "2027-05-09", label: "5/9 표기 차이", cls: "warn" },
+      { date: "2027-05-23", label: "5/23 정(직접확인)", cls: "" },
+      { date: "2027-07-13", label: "7/13 함(직접확인)", cls: "" },
+      { date: "2027-09-01", label: "9/1 불확실 후보", cls: "warn" },
+      { date: "2027-10-25", label: "10/25 불확실 후보", cls: "warn" },
+      { date: "2027-12-22", label: "12/22 건주 경계", cls: "warn" },
+      { date: "2028-02-29", label: "2028-02-29 범위 외", cls: "warn" },
+      { date: "2012-12-25", label: "2012-12-25 사진 예시", cls: "warn" },
+      { date: "1944-08-24", label: "1944-08-24 기준 시점", cls: "warn" }
+    ];
+
+    function pad2(n) {
+      return String(n).padStart(2, "0");
+    }
+
+    function toIsoDate(y, m, d) {
+      return `${String(y).padStart(4, "0")}-${pad2(m)}-${pad2(d)}`;
+    }
+
+    function parseLocalDate(iso) {
+      const [y, m, d] = iso.split("-").map(Number);
+      return new Date(y, m - 1, d, 12, 0, 0);
+    }
+
+    function getLocalToday() {
+      const now = new Date();
+      return { y: now.getFullYear(), m: now.getMonth() + 1, d: now.getDate() };
+    }
+
+    const S60 = Array.from({ length: 64 }, (_, i) => i + 1).filter((n) => n !== 29 && n !== 30 && n !== 63 && n !== 64);
+    const CHEONGONG_SEQ = [44, 33, 12, 20, 23, 2]; // 구, 둔, 비, 관, 박, 곤
+
+    function isLeapYear(y) {
+      return (y % 4 === 0 && y % 100 !== 0) || (y % 400 === 0);
+    }
+
+    function daysBetweenLocal(y1, m1, d1, y2, m2, d2) {
+      const u1 = Date.UTC(y1, m1 - 1, d1);
+      const u2 = Date.UTC(y2, m2 - 1, d2);
+      return Math.round((u2 - u1) / 86400000);
+    }
+
+    function evaluateUniversal(year, month, day) {
+      const leap = isLeapYear(year);
+      const md = month * 100 + day;
+      const beforeSesu = md < 225 || (leap && md === 225);
+      const gi = beforeSesu ? year - 1944 : year - 1943;
+      const eraLabel = gi >= 1 ? `경원 ${gi}기` : `경원 기원전 ${1 - gi}년`;
+
+      let periodName = "건주";
+      let periodStart = "12월22일";
+      let dayInPeriod = 1;
+      let hexNum = 1;
+      let detail = "";
+
+      if (month === 2 && day >= 20 && day <= (leap ? 25 : 24)) {
+        periodName = "천공역";
+        periodStart = "2월20일";
+        dayInPeriod = day - 19;
+        hexNum = CHEONGONG_SEQ[day - 20];
+        detail = leap
+          ? `윤년 6역 천공역 중 ${dayInPeriod}일째 (구·둔·비·관·박·곤)`
+          : `평년 5역 천공역 중 ${dayInPeriod}일째 (구·둔·비·관·박)`;
+      } else if (md >= 1222) {
+        periodName = "건주";
+        periodStart = "12월22일";
+        const off = daysBetweenLocal(year, 12, 22, year, month, day);
+        dayInPeriod = off + 1;
+        hexNum = S60[(0 + off) % 60];
+        detail = `건주 ${dayInPeriod}일째 (12/22 ~ 익년 2/19)`;
+      } else if (md >= 1023) {
+        periodName = "쾌주";
+        periodStart = "10월23일";
+        const off = daysBetweenLocal(year, 10, 23, year, month, day);
+        dayInPeriod = off + 1;
+        hexNum = S60[(40 + off) % 60];
+        detail = `쾌주 ${dayInPeriod}일째 (10/23 ~ 12/21)`;
+      } else if (md >= 824) {
+        periodName = "대장주";
+        periodStart = "8월24일";
+        const off = daysBetweenLocal(year, 8, 24, year, month, day);
+        dayInPeriod = off + 1;
+        hexNum = S60[(31 + off) % 60];
+        detail = `대장주 ${dayInPeriod}일째 (8/24 ~ 10/22)`;
+      } else if (md >= 625) {
+        periodName = "태주";
+        periodStart = "6월25일";
+        const off = daysBetweenLocal(year, 6, 25, year, month, day);
+        dayInPeriod = off + 1;
+        hexNum = S60[(10 + off) % 60];
+        detail = `태주 ${dayInPeriod}일째 (6/25 ~ 8/23)`;
+      } else if (md >= 426) {
+        periodName = "임주";
+        periodStart = "4월26일";
+        const off = daysBetweenLocal(year, 4, 26, year, month, day);
+        dayInPeriod = off + 1;
+        hexNum = S60[(18 + off) % 60];
+        detail = `임주 ${dayInPeriod}일째 (4/26 ~ 6/24)`;
+      } else if (md >= (leap ? 226 : 225)) {
+        periodName = "복주";
+        const startDay = leap ? 26 : 25;
+        periodStart = `2월${startDay}일`;
+        const off = daysBetweenLocal(year, 2, startDay, year, month, day);
+        dayInPeriod = off + 1;
+        hexNum = S60[(23 + off) % 60];
+        detail = `복주 ${dayInPeriod}일째 (2/${startDay} ~ 4/25)`;
+      } else {
+        periodName = "건주";
+        periodStart = "12월22일";
+        const off = daysBetweenLocal(year - 1, 12, 22, year, month, day);
+        dayInPeriod = off + 1;
+        hexNum = S60[(0 + off) % 60];
+        detail = `건주 ${dayInPeriod}일째 (전년 12/22 ~ 2/19)`;
+      }
+
+      const PERIOD_HANJA = {
+        "천공역": "天空易",
+        "건주": "乾周",
+        "복주": "復周",
+        "임주": "臨周",
+        "태주": "泰周",
+        "대장주": "大壯周",
+        "쾌주": "夬周"
+      };
+      const periodHanja = PERIOD_HANJA[periodName] || periodName;
+      const periodWithStart = `${periodHanja} ${periodStart}`;
+      const periodKoWithStart = `${periodName} ${periodStart}`;
+      return { eraLabel, periodName, periodHanja, periodStart, periodWithStart, periodKoWithStart, dayInPeriod, hexNum, detail, leap, beforeSesu };
+    }
+
+    function evaluateDate(year, month, day) {
+      const u = evaluateUniversal(year, month, day);
+      const hex = HEX_BY_NUM.get(u.hexNum) || null;
+      const ref2027 = year === 2027 ? DATA_2027_MAP.get(`${month}-${day}`) : null;
+      let status = "calculated";
+      let statusText = u.leap ? "자동 계산 (윤년 6역)" : "자동 계산 (평년 5역)";
+      let subText = `문왕 제${u.hexNum}괘 · ${u.leap ? "윤년" : "평년"}`;
+      let isVariant = false;
+
+      if (ref2027) {
+        status = ref2027.s;
+        statusText = VERIFY_LABELS[ref2027.s].text;
+        if (ref2027.s === "variant") {
+          isVariant = true;
+          subText = day === 9 ? "표기 대조 메모 (大壯/大壮)" : "표기 대조 메모 (晉/晋)";
+        } else if (ref2027.s === "uncertain") {
+          subText = `자동 계산 (2027 원본 대조 참고일)`;
+        } else if (ref2027.s === "directly_checked") {
+          subText = `직접 확인됨 · 문왕 제${u.hexNum}괘`;
+        } else if (ref2027.s === "prior_crosschecked") {
+          subText = `이전 대조 · 문왕 제${u.hexNum}괘`;
+        }
+      }
+
+      return {
+        year, month, day,
+        eraLabel: u.eraLabel,
+        period: { label: u.periodWithStart, labelKo: u.periodKoWithStart, detail: u.detail, isWarn: false, isConflict: false },
+        dayInPeriod: u.dayInPeriod,
+        hexAllowed: Boolean(hex),
+        hex,
+        status,
+        statusText,
+        subText,
+        isVariant,
+        ref2027
+      };
+    }
+
+    function buildHexSvg(mask, isAod) {
+      const svgNS = "http://www.w3.org/2000/svg";
+      const svg = document.createElementNS(svgNS, "svg");
+      svg.setAttribute("viewBox", "0 0 110 74");
+      svg.setAttribute("class", "hex-svg");
+      svg.setAttribute("role", "img");
+      svg.setAttribute("aria-label", "6효 괘 그림");
+
+      const fill = isAod ? "#7a7a7a" : "#ebd08e";
+      const strokeH = isAod ? 5 : 7;
+      const startY = 8;
+      const gapY = 11.4;
+
+      // Top line = bit 5 (상효), bottom line = bit 0 (초효)
+      for (let row = 0; row < 6; row++) {
+        const bit = 5 - row;
+        const isYang = ((mask >> bit) & 1) === 1;
+        const y = startY + row * gapY - strokeH / 2;
+        if (isYang) {
+          const rect = document.createElementNS(svgNS, "rect");
+          rect.setAttribute("x", "8");
+          rect.setAttribute("y", y.toFixed(1));
+          rect.setAttribute("width", "94");
+          rect.setAttribute("height", String(strokeH));
+          rect.setAttribute("rx", "2");
+          rect.setAttribute("fill", fill);
+          svg.appendChild(rect);
+        } else {
+          const left = document.createElementNS(svgNS, "rect");
+          left.setAttribute("x", "8");
+          left.setAttribute("y", y.toFixed(1));
+          left.setAttribute("width", "40");
+          left.setAttribute("height", String(strokeH));
+          left.setAttribute("rx", "2");
+          left.setAttribute("fill", fill);
+          svg.appendChild(left);
+
+          const right = document.createElementNS(svgNS, "rect");
+          right.setAttribute("x", "62");
+          right.setAttribute("y", y.toFixed(1));
+          right.setAttribute("width", "40");
+          right.setAttribute("height", String(strokeH));
+          right.setAttribute("rx", "2");
+          right.setAttribute("fill", fill);
+          svg.appendChild(right);
+        }
+      }
+      return svg;
+    }
+
+    function formatHexTitle(hex, dayInPeriod) {
+      if (state.displayMode === "korean") return `${hex.korean}${dayInPeriod}`;
+      if (state.displayMode === "symbol") return `${hex.symbol} ${hex.korean}${dayInPeriod} · ${hex.hanja}`;
+      return `${hex.korean}${dayInPeriod} · ${hex.hanja}`;
+    }
+
+    // State (defaults to device local date)
+    const today = getLocalToday();
+    const state = {
+      y: today.y,
+      m: today.m,
+      d: today.d,
+      calYear: today.y,
+      calMonth: today.m,
+      displayMode: "hanja",
+      aod: false
+    };
+
+    const FAMILY_EVENTS_STORAGE_KEY = "gyeongwon_family_events_v1";
+    const DEFAULT_FAMILY_EVENTS = [];
+
+    function loadFamilyEvents() {
+      try {
+        const raw = localStorage.getItem(FAMILY_EVENTS_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) {
+            return parsed.filter((ev) => ev && ev.name && (ev.cal === "lunar" || ev.cal === "solar") && ev.m >= 1 && ev.m <= 12 && ev.d >= 1 && ev.d <= 31);
+          }
+        }
+      } catch (_) {}
+      return DEFAULT_FAMILY_EVENTS.map((ev) => ({ ...ev }));
+    }
+
+    function saveFamilyEvents(list) {
+      try {
+        localStorage.setItem(FAMILY_EVENTS_STORAGE_KEY, JSON.stringify(list));
+      } catch (_) {}
+    }
+
+    let familyEvents = loadFamilyEvents();
+    const _eventYearCache = new Map();
+
+    function invalidateEventCache() {
+      _eventYearCache.clear();
+    }
+
+    function eventMatchesDate(ev, m, d, ln) {
+      if (ev.cal === "solar") {
+        return ev.m === m && ev.d === d;
+      }
+      if (!ln || ln.isLeap) return false;
+      if (ln.month !== ev.m) return false;
+      if (ln.day === ev.d) return true;
+      // 30th-day fallback: if month has only 29 days, match day 29
+      if (ev.d === 30 && ln.monthDays === 29 && ln.day === 29) return true;
+      return false;
+    }
+
+    function getEventsOnDate(y, m, d) {
+      const ln = solarToLunar(y, m, d);
+      const matched = [];
+      for (const ev of familyEvents) {
+        if (eventMatchesDate(ev, m, d, ln)) matched.push(ev);
+      }
+      return matched;
+    }
+
+    function getYearEventsMap(year) {
+      if (_eventYearCache.has(year)) return _eventYearCache.get(year);
+      const map = new Map();
+      let cur = new Date(Date.UTC(year, 0, 1));
+      while (cur.getUTCFullYear() === year) {
+        const y = cur.getUTCFullYear();
+        const m = cur.getUTCMonth() + 1;
+        const d = cur.getUTCDate();
+        const evs = getEventsOnDate(y, m, d);
+        if (evs.length > 0) map.set(`${m}-${d}`, evs);
+        cur = new Date(cur.getTime() + 86400000);
+      }
+      _eventYearCache.set(year, map);
+      return map;
+    }
+
+    function getEventSolarDatesInYear(ev, year) {
+      const hits = [];
+      let cur = new Date(Date.UTC(year, 0, 1));
+      while (cur.getUTCFullYear() === year) {
+        const y = cur.getUTCFullYear();
+        const m = cur.getUTCMonth() + 1;
+        const d = cur.getUTCDate();
+        const ln = solarToLunar(y, m, d);
+        if (eventMatchesDate(ev, m, d, ln)) hits.push({ y, m, d, ln });
+        cur = new Date(cur.getTime() + 86400000);
+      }
+      return hits;
+    }
+
+    function getUpcomingEvents(fromY, fromM, fromD, limit = 6) {
+      const results = [];
+      const baseUtc = Date.UTC(fromY, fromM - 1, fromD);
+      for (let offset = 0; offset <= 370 && results.length < limit; offset++) {
+        const dt = new Date(baseUtc + offset * 86400000);
+        const y = dt.getUTCFullYear();
+        const m = dt.getUTCMonth() + 1;
+        const d = dt.getUTCDate();
+        const evs = getEventsOnDate(y, m, d);
+        for (const ev of evs) {
+          results.push({ ev, y, m, d, dDay: offset });
+          if (results.length >= limit) break;
+        }
+      }
+      return results;
+    }
+
+    function formatOriginDate(ev) {
+      const calLabel = ev.cal === "lunar" ? "음" : "양";
+      return ev.y ? `${calLabel} ${ev.y}.${ev.m}.${ev.d}` : `${calLabel} ${ev.m}.${ev.d}`;
+    }
+
+    function formatEventLabel(ev, solarYear, ln) {
+      const eventYear = ev.cal === "lunar" ? (ln ? ln.year : solarYear) : solarYear;
+      const diff = (ev.y && ev.y > 0) ? (eventYear - ev.y) : 0;
+      if (diff > 0) {
+        const unit = (ev.kind === "기제" || ev.kind === "기념일") ? "주년" : "세";
+        return `${ev.name}(${diff}${unit})`;
+      }
+      return ev.name;
+    }
+
+    const dialDateEl = document.getElementById("dialDate");
+    const dialLunarEl = document.getElementById("dialLunar");
+    const dialEraEl = document.getElementById("dialEra");
+    const dialTimeEl = document.getElementById("dialTime");
+    const hexStageEl = document.getElementById("hexStage");
+    const dialHexTitleEl = document.getElementById("dialHexTitle");
+    const dialHexSubEl = document.getElementById("dialHexSub");
+    const dialPeriodEl = document.getElementById("dialPeriod");
+    const dialHolidayEl = document.getElementById("dialHoliday");
+    const dialEventEl = document.getElementById("dialEvent");
+    const evCountBadgeEl = document.getElementById("evCountBadge");
+    const upcomingEventsListEl = document.getElementById("upcomingEventsList");
+    const allEventsListEl = document.getElementById("allEventsList");
+    const datePickerEl = document.getElementById("datePicker");
+    const detailListEl = document.getElementById("detailList");
+    const calTitleEl = document.getElementById("calTitle");
+    const monthTabsEl = document.getElementById("monthTabs");
+    const calGridEl = document.getElementById("calGrid");
+    const aodBtnEl = document.getElementById("aodBtn");
+    const clockModeLabelEl = document.getElementById("clockModeLabel");
+
+    function updateClock() {
+      const now = new Date();
+      const hh = pad2(now.getHours());
+      const mm = pad2(now.getMinutes());
+      const ss = pad2(now.getSeconds());
+      dialTimeEl.textContent = state.aod ? `${hh}:${mm}` : `${hh}:${mm}:${ss}`;
+    }
+
+    function renderWatch() {
+      const dt = new Date(state.y, state.m - 1, state.d, 12, 0, 0);
+      const wd = WEEKDAYS_KO[dt.getDay()];
+      dialDateEl.textContent = `${state.y}년 ${state.m}월 ${state.d}일 (${wd})`;
+      datePickerEl.value = toIsoDate(state.y, state.m, state.d);
+
+      const ev = evaluateDate(state.y, state.m, state.d);
+      const ln = solarToLunar(state.y, state.m, state.d);
+      const hol = getYearHolidays(state.y).get(`${state.m}-${state.d}`) || "";
+      const dayEvs = getEventsOnDate(state.y, state.m, state.d);
+      dialLunarEl.textContent = ln ? ln.text : "음력 범위 외 (1900~2050)";
+      dialHolidayEl.textContent = hol;
+      dialEventEl.textContent = dayEvs.map((e) => formatEventLabel(e, state.y, ln)).join(" · ");
+      const allMemorial = dayEvs.length > 0 && dayEvs.every((e) => e.kind === "기제");
+      dialEventEl.className = allMemorial ? "dial-event memorial hide-in-aod" : "dial-event hide-in-aod";
+      dialEraEl.textContent = ev.eraLabel;
+      hexStageEl.innerHTML = "";
+
+      if (ev.hexAllowed && ev.hex) {
+        hexStageEl.appendChild(buildHexSvg(ev.hex.mask, state.aod));
+        dialHexTitleEl.textContent = formatHexTitle(ev.hex, ev.dayInPeriod);
+        dialHexTitleEl.className = "dial-hex-title";
+        dialHexSubEl.textContent = ev.subText;
+        dialHexSubEl.className = ev.isVariant ? "dial-hex-sub warn hide-in-aod" : "dial-hex-sub hide-in-aod";
+      }
+
+      const periodShown = state.displayMode === "korean" ? ev.period.labelKo : ev.period.label;
+      dialPeriodEl.textContent = periodShown;
+      dialPeriodEl.className = "dial-period hide-in-aod";
+
+      const statusPillCls = ev.status === "uncertain" || ev.status === "variant" ? "warn" : "ok";
+      const hexInfo = ev.hex ? `${ev.hex.korean} · ${ev.hex.hanja} (${ev.hex.symbol}, 문왕 제${ev.hex.num}괘)` : "-";
+      const familyDetail = dayEvs.length > 0
+        ? dayEvs.map((e) => `<span class="pill ok" style="${e.kind === '기제' ? 'background:rgba(196,181,253,0.16);color:#c4b5fd;' : ''}">${formatEventLabel(e, state.y, ln)} (${formatOriginDate(e)})</span>`).join(" ")
+        : '<span style="color:var(--muted);font-weight:400;">없음</span>';
+      detailListEl.innerHTML = `
+        <dt>선택 날짜</dt><dd>${state.y}-${pad2(state.m)}-${pad2(state.d)} (${wd}요일)</dd>
+        <dt>음력 · 공휴일</dt><dd>${ln ? ln.text : "범위 외"} ${hol ? `<span class="pill danger">${hol}</span>` : '<span style="color:var(--muted);font-weight:400;">평일</span>'}</dd>
+        <dt>가족 일정</dt><dd>${familyDetail}</dd>
+        <dt>경원력 연도</dt><dd><span class="pill ok">${ev.eraLabel}</span></dd>
+        <dt>계산 상태</dt><dd><span class="pill ${statusPillCls}">${ev.statusText}</span></dd>
+        <dt>당일 괘</dt><dd>${hexInfo}</dd>
+        <dt>6주 · 천공역</dt><dd><span class="pill ok">${periodShown}</span> <span style="color:var(--muted);font-size:12px;">(${ev.period.labelKo})</span><br /><span style="color:var(--muted);font-weight:400;font-size:12px;">${ev.period.detail}</span></dd>
+      `;
+
+      updateClock();
+    }
+
+    function renderMonthTabs() {
+      calTitleEl.textContent = `${state.calYear}년 괘 달력`;
+      monthTabsEl.innerHTML = "";
+      for (let m = 1; m <= 12; m++) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "m-tab" + (m === state.calMonth ? " active" : "");
+        btn.textContent = `${m}월`;
+        btn.addEventListener("click", () => {
+          state.calMonth = m;
+          renderMonthTabs();
+          renderCalendar();
+        });
+        monthTabsEl.appendChild(btn);
+      }
+    }
+
+    function renderCalendar() {
+      calGridEl.innerHTML = "";
+      const y = state.calYear;
+      const m = state.calMonth;
+      const firstDow = new Date(y, m - 1, 1).getDay();
+      const daysInMonth = new Date(y, m, 0).getDate();
+
+      for (let i = 0; i < firstDow; i++) {
+        const empty = document.createElement("div");
+        empty.className = "day-cell empty";
+        calGridEl.appendChild(empty);
+      }
+
+      const holMap = getYearHolidays(y);
+      const evMap = getYearEventsMap(y);
+      for (let d = 1; d <= daysInMonth; d++) {
+        const u = evaluateUniversal(y, m, d);
+        const ref2027 = y === 2027 ? DATA_2027_MAP.get(`${m}-${d}`) : null;
+        const holName = holMap.get(`${m}-${d}`) || "";
+        const dayEvs = evMap.get(`${m}-${d}`) || [];
+        const memOnly = dayEvs.length > 0 && dayEvs.every((e) => e.kind === "기제");
+        const dow = (firstDow + d - 1) % 7;
+        const isSelected = state.y === y && state.m === m && state.d === d;
+        const isUncertain = Boolean(ref2027 && ref2027.s === "uncertain");
+        const isDirect = Boolean(ref2027 && ref2027.s === "directly_checked");
+        const hex = HEX_BY_NUM.get(u.hexNum);
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "day-cell"
+          + (isSelected ? " selected" : "")
+          + (isUncertain ? " uncertain" : "")
+          + (isDirect ? " direct" : "")
+          + (holName ? " holiday" : "")
+          + (dayEvs.length > 0 ? " has-event" : "")
+          + (memOnly ? " memorial-only" : "")
+          + (dow === 0 ? " sunday" : (dow === 6 ? " saturday" : ""));
+
+        const numEl = document.createElement("span");
+        numEl.className = "day-num";
+        numEl.textContent = String(d);
+
+        const hexEl = document.createElement("span");
+        hexEl.className = "day-hex";
+        hexEl.textContent = hex ? (isUncertain ? `${hex.korean}?` : hex.korean) : "";
+
+        btn.appendChild(numEl);
+        btn.appendChild(hexEl);
+        if (holName) {
+          const holEl = document.createElement("span");
+          holEl.className = "day-hol";
+          holEl.textContent = holName.replace(" 연휴", "").replace("부처님오신날", "부처님").replace("대체공휴일", "대체");
+          btn.appendChild(holEl);
+        }
+        if (dayEvs.length > 0) {
+          const evEl = document.createElement("span");
+          evEl.className = memOnly ? "day-ev memorial-only" : "day-ev";
+          evEl.textContent = dayEvs.length > 1 ? `${dayEvs[0].name}+${dayEvs.length - 1}` : dayEvs[0].name;
+          btn.appendChild(evEl);
+        }
+        btn.addEventListener("click", () => selectDate(y, m, d));
+        calGridEl.appendChild(btn);
+      }
+    }
+
+    function renderFamilyEvents() {
+      evCountBadgeEl.textContent = `총 ${familyEvents.length}건`;
+
+      // Upcoming 6 events from device today
+      const t = getLocalToday();
+      const upcoming = getUpcomingEvents(t.y, t.m, t.d, 6);
+      upcomingEventsListEl.innerHTML = "";
+      if (upcoming.length === 0) {
+        const empty = document.createElement("p");
+        empty.style.cssText = "margin:0;font-size:12px;color:var(--muted);text-align:center;padding:8px 0;";
+        empty.textContent = "다가오는 일정이 없습니다.";
+        upcomingEventsListEl.appendChild(empty);
+      } else {
+        upcoming.forEach((item) => {
+          const wd = WEEKDAYS_KO[new Date(item.y, item.m - 1, item.d, 12, 0, 0).getDay()];
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "ev-item";
+
+          const dday = document.createElement("span");
+          dday.className = "ev-dday"
+            + (item.dDay === 0 ? " today" : (item.ev.kind === "기제" ? " memorial" : ""));
+          dday.textContent = item.dDay === 0 ? "D-Day" : `D-${item.dDay}`;
+
+          const main = document.createElement("div");
+          main.className = "ev-main";
+
+          const ln = solarToLunar(item.y, item.m, item.d);
+          const name = document.createElement("div");
+          name.className = "ev-name";
+          name.textContent = formatEventLabel(item.ev, item.y, ln);
+
+          const meta = document.createElement("div");
+          meta.className = "ev-meta";
+          const calLabel = item.ev.cal === "lunar" ? "음" : "양";
+          meta.textContent = `${item.y}.${item.m}.${item.d} (${wd}) · ${calLabel} ${item.ev.m}.${item.ev.d}`;
+
+          main.appendChild(name);
+          main.appendChild(meta);
+          btn.appendChild(dday);
+          btn.appendChild(main);
+          btn.addEventListener("click", () => {
+            selectDate(item.y, item.m, item.d);
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          });
+          upcomingEventsListEl.appendChild(btn);
+        });
+      }
+
+      // Full list sorted by this calYear's solar date (fallback: cal/m/d)
+      const enriched = familyEvents.map((ev) => {
+        const hits = getEventSolarDatesInYear(ev, state.calYear);
+        const first = hits[0] || null;
+        const sortKey = first ? (first.m * 100 + first.d) : (9900 + ev.m * 100 + ev.d);
+        return { ev, first, sortKey };
+      });
+      enriched.sort((a, b) => a.sortKey - b.sortKey || a.ev.name.localeCompare(b.ev.name, "ko"));
+
+      allEventsListEl.innerHTML = "";
+      enriched.forEach((row) => {
+        const wrap = document.createElement("div");
+        wrap.className = "ev-row";
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "ev-item";
+        btn.style.flex = "1";
+
+        const tag = document.createElement("span");
+        tag.className = "ev-dday" + (row.ev.kind === "기제" ? " memorial" : "");
+        tag.textContent = row.ev.kind;
+
+        const main = document.createElement("div");
+        main.className = "ev-main";
+
+        const name = document.createElement("div");
+        name.className = "ev-name";
+        name.textContent = row.first ? formatEventLabel(row.ev, row.first.y, row.first.ln) : row.ev.name;
+
+        const meta = document.createElement("div");
+        meta.className = "ev-meta";
+        const solarText = row.first
+          ? `${state.calYear}년 양 ${row.first.m}.${row.first.d}`
+          : `${state.calYear}년 범위 외`;
+        meta.textContent = `${formatOriginDate(row.ev)} → ${solarText}`;
+
+        main.appendChild(name);
+        main.appendChild(meta);
+        btn.appendChild(tag);
+        btn.appendChild(main);
+        btn.addEventListener("click", () => {
+          if (row.first) {
+            selectDate(row.first.y, row.first.m, row.first.d);
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          }
+        });
+
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "ev-del";
+        delBtn.textContent = "삭제";
+        delBtn.addEventListener("click", () => {
+          if (!confirm(`"${row.ev.name}" 일정을 삭제할까요?`)) return;
+          familyEvents = familyEvents.filter((item) => item.id !== row.ev.id);
+          saveFamilyEvents(familyEvents);
+          invalidateEventCache();
+          renderWatch();
+          renderCalendar();
+          renderFamilyEvents();
+        });
+
+        wrap.appendChild(btn);
+        wrap.appendChild(delBtn);
+        allEventsListEl.appendChild(wrap);
+      });
+    }
+
+    function selectDate(y, m, d) {
+      state.y = y;
+      state.m = m;
+      state.d = d;
+      if (state.calYear !== y || state.calMonth !== m) {
+        state.calYear = y;
+        state.calMonth = m;
+        renderMonthTabs();
+      }
+      renderWatch();
+      renderCalendar();
+    }
+
+    document.getElementById("prevYearBtn").addEventListener("click", () => {
+      state.calYear -= 1;
+      renderMonthTabs();
+      renderCalendar();
+      renderFamilyEvents();
+    });
+    document.getElementById("nextYearBtn").addEventListener("click", () => {
+      state.calYear += 1;
+      renderMonthTabs();
+      renderCalendar();
+      renderFamilyEvents();
+    });
+
+    function shiftDay(delta) {
+      const dt = new Date(state.y, state.m - 1, state.d + delta, 12, 0, 0);
+      selectDate(dt.getFullYear(), dt.getMonth() + 1, dt.getDate());
+    }
+
+    // Bind controls
+    document.getElementById("prevDayBtn").addEventListener("click", () => shiftDay(-1));
+    document.getElementById("nextDayBtn").addEventListener("click", () => shiftDay(1));
+    document.getElementById("todayBtn").addEventListener("click", () => {
+      const t = getLocalToday();
+      selectDate(t.y, t.m, t.d);
+    });
+
+    datePickerEl.addEventListener("change", () => {
+      if (!datePickerEl.value) return;
+      const [y, m, d] = datePickerEl.value.split("-").map(Number);
+      if (y && m && d) selectDate(y, m, d);
+    });
+
+    document.querySelectorAll(".seg-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".seg-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.displayMode = btn.dataset.mode;
+        renderWatch();
+      });
+    });
+
+    aodBtnEl.addEventListener("click", () => {
+      state.aod = !state.aod;
+      document.body.classList.toggle("aod", state.aod);
+      aodBtnEl.classList.toggle("active", state.aod);
+      aodBtnEl.textContent = state.aod ? "일반 화면" : "절전(AOD)";
+      clockModeLabelEl.textContent = state.aod ? "절전 모드" : "로컬 시각";
+      renderWatch();
+    });
+
+    const quickChipsEl = document.getElementById("quickChips");
+    QUICK_DATES.forEach((item) => {
+      const chip = document.createElement("button");
+      chip.type = "button";
+      chip.className = "chip" + (item.cls ? " " + item.cls : "");
+      chip.textContent = item.label;
+      chip.addEventListener("click", () => {
+        const [y, m, d] = item.date.split("-").map(Number);
+        selectDate(y, m, d);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+      quickChipsEl.appendChild(chip);
+    });
+
+    // Family event add & restore handlers
+    const evFormEl = document.getElementById("addEventForm");
+    const evFormMsgEl = document.getElementById("evFormMsg");
+    evFormEl.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = document.getElementById("evNameInput").value.trim();
+      const cal = document.getElementById("evCalInput").value;
+      const kind = document.getElementById("evKindInput").value;
+      const yRaw = document.getElementById("evYearInput").value.trim();
+      const m = Number(document.getElementById("evMonthInput").value);
+      const d = Number(document.getElementById("evDayInput").value);
+      const y = yRaw ? Number(yRaw) : null;
+
+      if (!name) {
+        evFormMsgEl.className = "ev-msg";
+        evFormMsgEl.textContent = "이름을 입력해 주세요.";
+        return;
+      }
+      if (!Number.isInteger(m) || m < 1 || m > 12 || !Number.isInteger(d) || d < 1 || d > (cal === "lunar" ? 30 : 31)) {
+        evFormMsgEl.className = "ev-msg";
+        evFormMsgEl.textContent = cal === "lunar" ? "음력 날짜는 1~12월, 1~30일로 입력해 주세요." : "양력 날짜는 1~12월, 1~31일로 입력해 주세요.";
+        return;
+      }
+
+      familyEvents.push({
+        id: `fe_${Date.now()}_${Math.floor(Math.random() * 1000)}`,
+        name,
+        cal,
+        y: y && Number.isInteger(y) ? y : null,
+        m,
+        d,
+        kind
+      });
+      saveFamilyEvents(familyEvents);
+      invalidateEventCache();
+      renderWatch();
+      renderCalendar();
+      renderFamilyEvents();
+      evFormEl.reset();
+      evFormMsgEl.className = "ev-msg ok";
+      evFormMsgEl.textContent = `"${name}" 일정이 추가되었습니다.`;
+    });
+
+    function normalizeImportedEvents(parsed) {
+      if (!Array.isArray(parsed)) return null;
+      const out = [];
+      for (let i = 0; i < parsed.length; i++) {
+        const raw = parsed[i];
+        if (!raw || typeof raw !== "object") continue;
+        const name = String(raw.name || "").trim();
+        const cal = raw.cal === "solar" ? "solar" : (raw.cal === "lunar" ? "lunar" : "");
+        const m = Number(raw.m);
+        const d = Number(raw.d);
+        const y = raw.y ? Number(raw.y) : null;
+        const kind = ["생신", "생일", "기제", "기념일"].includes(raw.kind) ? raw.kind : "생신";
+        if (!name || !cal || !Number.isInteger(m) || m < 1 || m > 12 || !Number.isInteger(d) || d < 1 || d > 31) continue;
+        out.push({
+          id: raw.id ? String(raw.id) : `fe_imp_${Date.now()}_${i}`,
+          name,
+          cal,
+          y: y && Number.isInteger(y) ? y : null,
+          m,
+          d,
+          kind
+        });
+      }
+      return out;
+    }
+
+    function decodeImportPayload(text) {
+      const s = String(text || "").trim();
+      if (!s) throw new Error("empty");
+      if (s.startsWith("GW1:")) {
+        let b64 = s.slice(4).replace(/-/g, "+").replace(/_/g, "/");
+        while (b64.length % 4) b64 += "=";
+        const bin = atob(b64);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        const jsonText = new TextDecoder("utf-8").decode(bytes);
+        return JSON.parse(jsonText);
+      }
+      return JSON.parse(s);
+    }
+
+    const importMsgEl = document.getElementById("importMsg");
+    const importDetailsEl = document.getElementById("importEventDetails");
+
+    function applyImportedEvents(list, sourceLabel) {
+      if (!list || list.length === 0) {
+        if (importMsgEl) {
+          importMsgEl.className = "ev-msg";
+          importMsgEl.textContent = "올바른 가족 일정 데이터를 찾지 못했습니다.";
+        }
+        return false;
+      }
+      familyEvents = list;
+      saveFamilyEvents(familyEvents);
+      invalidateEventCache();
+      renderWatch();
+      renderCalendar();
+      renderFamilyEvents();
+      if (importMsgEl) {
+        importMsgEl.className = "ev-msg ok";
+        importMsgEl.textContent = `가족 일정 ${list.length}건을 ${sourceLabel} 이 기기에 안전하게 저장했습니다!`;
+      }
+      return true;
+    }
+
+    document.getElementById("importFileBtn").addEventListener("click", () => {
+      document.getElementById("importFileInput").click();
+    });
+
+    document.getElementById("importFileInput").addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = decodeImportPayload(String(reader.result || ""));
+          applyImportedEvents(normalizeImportedEvents(parsed), "파일로");
+        } catch (_) {
+          importMsgEl.className = "ev-msg";
+          importMsgEl.textContent = "파일 형식을 읽지 못했습니다. .json 백업 파일을 선택해 주세요.";
+        }
+        e.target.value = "";
+      };
+      reader.readAsText(file, "utf-8");
+    });
+
+    document.getElementById("importCodeBtn").addEventListener("click", () => {
+      const raw = document.getElementById("importCodeInput").value;
+      try {
+        const parsed = decodeImportPayload(raw);
+        if (applyImportedEvents(normalizeImportedEvents(parsed), "코드로")) {
+          document.getElementById("importCodeInput").value = "";
+        }
+      } catch (_) {
+        importMsgEl.className = "ev-msg";
+        importMsgEl.textContent = "불러오기 코드(GW1:...) 형식을 다시 확인해 주세요.";
+      }
+    });
+
+    document.getElementById("exportFileBtn").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(familyEvents, null, 2)], { type: "application/json;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "gyeongwon-family-events.json";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    });
+
+    document.getElementById("clearEventsBtn").addEventListener("click", () => {
+      if (!confirm("이 기기에 저장된 가족 일정을 모두 비울까요?")) return;
+      familyEvents = [];
+      saveFamilyEvents(familyEvents);
+      invalidateEventCache();
+      renderWatch();
+      renderCalendar();
+      renderFamilyEvents();
+      if (importDetailsEl) importDetailsEl.open = true;
+    });
+
+    // Auto-import via #import=<base64url> fragment (never sent to server)
+    if (location.hash && location.hash.startsWith("#import=")) {
+      try {
+        const payload = "GW1:" + location.hash.slice(8);
+        const parsed = decodeImportPayload(payload);
+        const norm = normalizeImportedEvents(parsed);
+        if (applyImportedEvents(norm, "링크로")) {
+          history.replaceState(null, "", location.pathname + location.search);
+        }
+      } catch (_) {}
+    }
+
+    if (familyEvents.length === 0 && importDetailsEl) {
+      importDetailsEl.open = true;
+    }
+
+    // Initial render
+    renderMonthTabs();
+    renderWatch();
+    renderCalendar();
+    renderFamilyEvents();
+    setInterval(updateClock, 1000);
+
+    // Hide APK download button inside the installed Android app (file://) or on Apple iPad/iPhone
+    const isAppleMobile = /iPad|iPhone|iPod/.test(navigator.userAgent)
+      || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    const isStandalone = window.navigator.standalone === true
+      || (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
+    const iosCardEl = document.getElementById("iosInstallCard");
+    if (isAppleMobile && !isStandalone && iosCardEl) {
+      iosCardEl.style.display = "flex";
+    }
+
+    // Offline service worker (only on http/https so file:// has zero console errors)
+    if ("serviceWorker" in navigator && (location.protocol === "http:" || location.protocol === "https:")) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").then(() => navigator.serviceWorker.ready).then(() => {
+          const ob = document.getElementById("offlineBadge");
+          if (ob) ob.style.display = "inline";
+        }).catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
