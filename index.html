@@ -970,7 +970,7 @@
       <div class="dial">
         <div id="dialDate" class="dial-date hide-in-aod">2026년 12월 25일 (금)</div>
         <div id="dialLunar" class="dial-lunar hide-in-aod">음 11.17</div>
-        <div id="dialEra" class="dial-era hide-in-aod" style="color:var(--gold-bright);background:rgba(216,181,107,0.14);">경원 83기</div>
+        <div id="dialEra" class="dial-era hide-in-aod" style="color:var(--gold-bright);background:rgba(216,181,107,0.14);">경원 83기 · 壬午亨曆</div>
         <div id="dialTime" class="dial-time">00:00:00</div>
         <div id="hexStage" class="hex-stage"></div>
         <div id="dialHexTitle" class="dial-hex-title">몽4 · 蒙</div>
@@ -1728,7 +1728,24 @@
       const md = month * 100 + day;
       const beforeSesu = md < 225 || (leap && md === 225);
       const gi = beforeSesu ? year - 1944 : year - 1943;
-      const eraLabel = gi >= 1 ? `경원 ${gi}기` : `경원 기원전 ${1 - gi}년`;
+      const STEMS_KO = ["갑", "을", "병", "정", "무", "기", "경", "신", "임", "계"];
+      const BRANCHES_KO = ["자", "축", "인", "묘", "진", "사", "오", "미", "신", "유", "술", "해"];
+      const YHIJ_KO = ["정", "원", "형", "이"];
+      const STEMS_HJ = ["甲", "乙", "丙", "丁", "戊", "己", "庚", "辛", "壬", "癸"];
+      const BRANCHES_HJ = ["子", "丑", "寅", "卯", "辰", "巳", "午", "未", "申", "酉", "戌", "亥"];
+      const YHIJ_HJ = ["貞", "元", "亨", "利"];
+      let eraLabel = `경원 기원전 ${1 - gi}년`;
+      let eraLabelKo = eraLabel;
+      let eraKoSuffix = "";
+      let eraHjSuffix = "";
+      if (gi >= 1) {
+        const sIdx = ((6 + (gi - 1)) % 10 + 10) % 10;
+        const bIdx = ((8 + (gi - 1)) % 12 + 12) % 12;
+        eraHjSuffix = `${STEMS_HJ[sIdx]}${BRANCHES_HJ[bIdx]}${YHIJ_HJ[bIdx % 4]}曆`;
+        eraKoSuffix = `${STEMS_KO[sIdx]}${BRANCHES_KO[bIdx]}${YHIJ_KO[bIdx % 4]}력`;
+        eraLabel = `경원 ${gi}기 · ${eraHjSuffix}`;
+        eraLabelKo = `경원 ${gi}기 · ${eraKoSuffix}`;
+      }
 
       let periodName = "건주";
       let periodStart = "12월22일";
@@ -1808,7 +1825,7 @@
       const periodHanja = PERIOD_HANJA[periodName] || periodName;
       const periodWithStart = `${periodHanja} ${periodStart}`;
       const periodKoWithStart = `${periodName} ${periodStart}`;
-      return { eraLabel, periodName, periodHanja, periodStart, periodWithStart, periodKoWithStart, dayInPeriod, hexNum, detail, leap, beforeSesu };
+      return { eraLabel, eraLabelKo, eraKoSuffix, eraHjSuffix, periodName, periodHanja, periodStart, periodWithStart, periodKoWithStart, dayInPeriod, hexNum, detail, leap, beforeSesu };
     }
 
     function evaluateDate(year, month, day) {
@@ -1838,6 +1855,9 @@
       return {
         year, month, day,
         eraLabel: u.eraLabel,
+        eraLabelKo: u.eraLabelKo,
+        eraKoSuffix: u.eraKoSuffix,
+        eraHjSuffix: u.eraHjSuffix,
         period: { label: u.periodWithStart, labelKo: u.periodKoWithStart, detail: u.detail, isWarn: false, isConflict: false },
         dayInPeriod: u.dayInPeriod,
         hexAllowed: Boolean(hex),
@@ -2103,7 +2123,8 @@
       dialEventEl.textContent = dayEvs.map((e) => formatEventLabel(e, state.y, ln)).join(" · ");
       const allMemorial = dayEvs.length > 0 && dayEvs.every((e) => e.kind === "기제");
       dialEventEl.className = allMemorial ? "dial-event memorial hide-in-aod" : "dial-event hide-in-aod";
-      dialEraEl.textContent = ev.eraLabel;
+      const eraShown = state.displayMode === "korean" ? ev.eraLabelKo : ev.eraLabel;
+      dialEraEl.textContent = eraShown;
       hexStageEl.innerHTML = "";
 
       if (ev.hexAllowed && ev.hex) {
@@ -2127,7 +2148,7 @@
         <dt>선택 날짜</dt><dd>${state.y}-${pad2(state.m)}-${pad2(state.d)} (${wd}요일)</dd>
         <dt>음력 · 공휴일</dt><dd>${ln ? ln.text : "범위 외"} ${hol ? `<span class="pill danger">${hol}</span>` : '<span style="color:var(--muted);font-weight:400;">평일</span>'}</dd>
         <dt>가족 일정</dt><dd>${familyDetail}</dd>
-        <dt>경원력 연도</dt><dd><span class="pill ok">${ev.eraLabel}</span></dd>
+        <dt>경원력 연도</dt><dd><span class="pill ok">${eraShown}</span>${(state.displayMode !== "korean" && ev.eraKoSuffix) ? ` <span style="color:var(--muted);font-size:12px;">(${ev.eraKoSuffix})</span>` : ""}</dd>
         <dt>계산 상태</dt><dd><span class="pill ${statusPillCls}">${ev.statusText}</span></dd>
         <dt>당일 괘</dt><dd>${hexInfo}</dd>
         <dt>6주 · 천공역</dt><dd><span class="pill ok">${periodShown}</span> <span style="color:var(--muted);font-size:12px;">(${ev.period.labelKo})</span><br /><span style="color:var(--muted);font-weight:400;font-size:12px;">${ev.period.detail}</span></dd>
