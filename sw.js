@@ -1,4 +1,4 @@
-const CACHE_NAME = 'gyeongwon-ghp-v1';
+const CACHE_NAME = 'gyeongwon-ghp-v2';
 const ASSETS = [
   './',
   './index.html',

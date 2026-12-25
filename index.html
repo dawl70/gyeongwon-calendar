@@ -1021,7 +1021,7 @@
     <section class="card hide-in-aod" aria-label="가족 생신 및 기제 일정">
       <div class="ev-header">
         <h2>가족 생신 · 기제</h2>
-        <span id="evCountBadge" class="pill ok">총 0건</span>
+        <span id="evCountBadge" class="pill ok">총 28건</span>
       </div>
       <div style="font-size:11.5px;color:var(--muted);margin-bottom:7px;font-weight:600;">다가오는 일정</div>
       <div id="upcomingEventsList" class="ev-list"></div>
@@ -1030,15 +1030,15 @@
         <summary>전체 목록 보기 (클릭해서 이동 · 삭제)</summary>
         <div class="ev-subbody">
           <div id="allEventsList" class="ev-list"></div>
-          <button type="button" id="clearEventsBtn" class="ev-restore">목록 비우기</button>
+          <button type="button" id="restoreEventsBtn" class="ev-restore">기본 28건 복원</button>
         </div>
       </details>
 
       <details id="importEventDetails" class="ev-subdetails">
-        <summary>가족 일정 불러오기 · 백업 (기기 안에만 저장)</summary>
+        <summary>가족 일정 백업 · 불러오기</summary>
         <div class="ev-subbody">
           <p style="margin:0;font-size:11.5px;color:var(--muted);line-height:1.45;">
-            개인정보 보호를 위해 가족 일정은 인터넷 서버에 올라가지 않고, 이 기기(아이패드·휴대폰) 안에만 안전하게 저장됩니다.
+            기본 가족 일정 28건이 들어 있으며, 수정·추가한 내용은 이 기기 안에만 저장됩니다. 파일로 백업하거나 다른 기기에서 불러올 수 있습니다.
           </p>
           <input type="file" id="importFileInput" accept=".json,application/json" style="display:none;" />
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;">
@@ -1918,8 +1918,37 @@
       aod: false
     };
 
-    const FAMILY_EVENTS_STORAGE_KEY = "gyeongwon_family_events_v1";
-    const DEFAULT_FAMILY_EVENTS = [];
+    const FAMILY_EVENTS_STORAGE_KEY = "gyeongwon_family_events_v2";
+    const DEFAULT_FAMILY_EVENTS = [
+      { id: "fe01", name: "신태흥기제", cal: "lunar", y: 1998, m: 11, d: 30, kind: "기제" },
+      { id: "fe02", name: "신명균생신", cal: "lunar", y: 1970, m: 12, d: 1,  kind: "생신" },
+      { id: "fe03", name: "신다은생일", cal: "solar", y: 2005, m: 1,  d: 10, kind: "생일" },
+      { id: "fe04", name: "김종화생신", cal: "lunar", y: 1959, m: 12, d: 4,  kind: "생신" },
+      { id: "fe05", name: "조정근생신", cal: "lunar", y: 1961, m: 1,  d: 14, kind: "생신" },
+      { id: "fe06", name: "신일균생신", cal: "lunar", y: 1970, m: 1,  d: 17, kind: "생신" },
+      { id: "fe07", name: "박병규생신", cal: "solar", y: 1971, m: 6,  d: 27, kind: "생신" },
+      { id: "fe08", name: "박숙형생신", cal: "lunar", y: 1976, m: 8,  d: 23, kind: "생신" },
+      { id: "fe09", name: "박영생신",   cal: "lunar", y: 1942, m: 4,  d: 18, kind: "생신" },
+      { id: "fe10", name: "박우형생신", cal: "lunar", y: 1974, m: 1,  d: 18, kind: "생신" },
+      { id: "fe11", name: "박정주생신", cal: "lunar", y: 1976, m: 4,  d: 18, kind: "생신" },
+      { id: "fe12", name: "박명섭생신", cal: "lunar", y: 1974, m: 7,  d: 16, kind: "생신" },
+      { id: "fe13", name: "백모기제",   cal: "lunar", y: 1942, m: 6,  d: 7,  kind: "기제" },
+      { id: "fe14", name: "손옥자생신", cal: "lunar", y: 1960, m: 8,  d: 13, kind: "생신" },
+      { id: "fe15", name: "신미자생신", cal: "lunar", y: 1962, m: 2,  d: 26, kind: "생신" },
+      { id: "fe16", name: "신석훈기제", cal: "lunar", y: 1953, m: 10, d: 2,  kind: "기제" },
+      { id: "fe17", name: "신선자생신", cal: "lunar", y: 1965, m: 10, d: 29, kind: "생신" },
+      { id: "fe18", name: "신영미생신", cal: "lunar", y: 1967, m: 9,  d: 13, kind: "생신" },
+      { id: "fe19", name: "신영호생신", cal: "lunar", y: 1958, m: 3,  d: 15, kind: "생신" },
+      { id: "fe20", name: "신태범기제", cal: "lunar", y: 1979, m: 8,  d: 19, kind: "기제" },
+      { id: "fe21", name: "신태흥생신", cal: "lunar", y: 1934, m: 10, d: 7,  kind: "생신" },
+      { id: "fe22", name: "신현욱생일", cal: "solar", y: 2003, m: 4,  d: 15, kind: "생일" },
+      { id: "fe23", name: "유정선기제", cal: "lunar", y: 2017, m: 3,  d: 24, kind: "기제" },
+      { id: "fe24", name: "결혼기념일", cal: "solar", y: 2002, m: 6,  d: 16, kind: "기념일" },
+      { id: "fe25", name: "임옥규생신", cal: "lunar", y: 1971, m: 2,  d: 27, kind: "생신" },
+      { id: "fe26", name: "장달숙생신", cal: "lunar", y: 1939, m: 3,  d: 1,  kind: "생신" },
+      { id: "fe27", name: "조장희기제", cal: "lunar", y: 1945, m: 5,  d: 14, kind: "기제" },
+      { id: "fe28", name: "지정순생신", cal: "lunar", y: 1949, m: 2,  d: 3,  kind: "생신" }
+    ];
 
     function loadFamilyEvents() {
       try {
@@ -2537,15 +2566,14 @@
       setTimeout(() => URL.revokeObjectURL(url), 1000);
     });
 
-    document.getElementById("clearEventsBtn").addEventListener("click", () => {
-      if (!confirm("이 기기에 저장된 가족 일정을 모두 비울까요?")) return;
-      familyEvents = [];
+    document.getElementById("restoreEventsBtn").addEventListener("click", () => {
+      if (!confirm("기본 가족 일정 28건으로 복원할까요? 직접 추가·수정한 목록은 초기화됩니다.")) return;
+      familyEvents = DEFAULT_FAMILY_EVENTS.map((ev) => ({ ...ev }));
       saveFamilyEvents(familyEvents);
       invalidateEventCache();
       renderWatch();
       renderCalendar();
       renderFamilyEvents();
-      if (importDetailsEl) importDetailsEl.open = true;
     });
 
     // Auto-import via #import=<base64url> fragment (never sent to server)
@@ -2558,10 +2586,6 @@
           history.replaceState(null, "", location.pathname + location.search);
         }
       } catch (_) {}
-    }
-
-    if (familyEvents.length === 0 && importDetailsEl) {
-      importDetailsEl.open = true;
     }
 
     // Initial render
